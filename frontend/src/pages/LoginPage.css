@@ -51,10 +51,16 @@
   background: rgba(255, 255, 255, 0.97);
   border-radius: 18px;
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  /* Formulário sempre claro, independente do dark mode do sistema. */
+  color-scheme: light;
 }
 
 .login-form ion-input {
   --background: #fff;
+  --color: #0b1020;
+  --placeholder-color: #5f6b7a;
+  --placeholder-opacity: 1;
+  --highlight-color-focused: #0b57d0;
 }
 
 .login-erro {
