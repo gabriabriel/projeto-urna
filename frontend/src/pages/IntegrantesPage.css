@@ -1,0 +1,33 @@
+.integrantes-topo {
+  padding: 8px 4px 18px;
+  text-align: center;
+}
+
+.integrantes-topo ion-icon {
+  font-size: 54px;
+  color: var(--ion-color-primary);
+}
+
+.integrantes-topo h1 {
+  margin: 10px 0 6px;
+  font-size: 1.25rem;
+}
+
+.integrantes-topo p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--ion-color-medium-shade);
+}
+
+.integrante-cartao {
+  margin: 0 0 14px;
+}
+
+.integrante-github {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 0.9rem;
+  color: var(--ion-color-primary);
+  text-decoration: none;
+}

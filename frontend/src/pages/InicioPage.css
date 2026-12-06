@@ -1,0 +1,27 @@
+.inicio-cartao {
+  margin: 4px 0 18px;
+}
+
+.inicio-nome {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 1.25rem;
+}
+
+.inicio-nome ion-icon {
+  color: var(--ion-color-primary);
+}
+
+.inicio-secao {
+  margin: 8px 4px 10px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ion-color-medium-shade);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.inicio-sair {
+  margin-top: 18px;
+}
