@@ -31,7 +31,7 @@ O back-end de demonstração roda com **H2 em memória** e semeia automaticament
 
 ```powershell
 cd ..\projeto-urna
-mvn spring-boot:run
+mvn spring-boot:run -Dspring-boot.run.profiles=dev
 ```
 
 A API sobe em `http://localhost:8083`. O Swagger fica em
