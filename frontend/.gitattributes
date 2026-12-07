@@ -1,0 +1,16 @@
+# Normaliza o fim de linha no repositório (LF) para o Prettier e o ESLint
+# funcionarem igual no Windows, no Linux e no CI.
+* text=auto eol=lf
+
+# Arquivos binários não passam por conversão de fim de linha.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.apk binary
+*.jar binary
+*.keystore binary
+*.woff binary
+*.woff2 binary
