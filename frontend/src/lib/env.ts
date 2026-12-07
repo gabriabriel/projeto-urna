@@ -1,4 +1,4 @@
-const DEFAULT_API_URL = 'http://localhost:8080';
+const DEFAULT_API_URL = 'http://localhost:8083';
 
 function normalizeBaseUrl(value: string | undefined): string {
   const url = (value ?? '').trim();
@@ -12,7 +12,7 @@ function normalizeBaseUrl(value: string | undefined): string {
  * Configurações de ambiente do app.
  *
  * VITE_API_URL é lida em tempo de build. Para o APK, gere com:
- *   VITE_API_URL=http://<IP-DA-MAQUINA>:8080 npm run build
+ *   VITE_API_URL=http://<IP-DA-MAQUINA>:8083 npm run build
  */
 export const env = {
   apiUrl: normalizeBaseUrl(import.meta.env.VITE_API_URL),

@@ -6,10 +6,23 @@ import RotaProtegida from './components/RotaProtegida';
 import SessaoProvider from './components/SessaoProvider';
 import TelaCarregando from './components/TelaCarregando';
 import { useAuth } from './hooks/useAuth';
+import ApuracaoDetalhePage from './pages/ApuracaoDetalhePage';
+import ApuracaoPage from './pages/ApuracaoPage';
+import CandidatoFormPage from './pages/CandidatoFormPage';
+import CandidatosPage from './pages/CandidatosPage';
+import EleicaoDetalhePage from './pages/EleicaoDetalhePage';
+import EleicaoFormPage from './pages/EleicaoFormPage';
+import EleicoesPage from './pages/EleicoesPage';
+import EleitorFormPage from './pages/EleitorFormPage';
+import EleitoresPage from './pages/EleitoresPage';
 import InicioPage from './pages/InicioPage';
 import IntegrantesPage from './pages/IntegrantesPage';
 import LoginPage from './pages/LoginPage';
 import NotFoundPage from './pages/NotFoundPage';
+import PartidosPage from './pages/PartidosPage';
+import VotacaoPage from './pages/VotacaoPage';
+import VotarPage from './pages/VotarPage';
+import VotoConfirmadoPage from './pages/VotoConfirmadoPage';
 
 /* Core CSS required for Ionic components to work properly */
 import '@ionic/react/css/core.css';
@@ -36,6 +49,7 @@ import '@ionic/react/css/palettes/dark.system.css';
 
 /* Theme variables */
 import './theme/variables.css';
+import './theme/paginas.css';
 
 setupIonicReact();
 
@@ -57,6 +71,7 @@ const App: React.FC = () => (
         <IonRouterOutlet>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/integrantes" element={<IntegrantesPage />} />
+
           <Route
             path="/inicio"
             element={
@@ -65,6 +80,141 @@ const App: React.FC = () => (
               </RotaProtegida>
             }
           />
+
+          {/* Chefe da Seção */}
+          <Route
+            path="/eleitores"
+            element={
+              <RotaProtegida perfis={['CHEFE_SECAO']}>
+                <EleitoresPage />
+              </RotaProtegida>
+            }
+          />
+          <Route
+            path="/eleitores/novo"
+            element={
+              <RotaProtegida perfis={['CHEFE_SECAO']}>
+                <EleitorFormPage />
+              </RotaProtegida>
+            }
+          />
+          <Route
+            path="/eleitores/:id/editar"
+            element={
+              <RotaProtegida perfis={['CHEFE_SECAO']}>
+                <EleitorFormPage />
+              </RotaProtegida>
+            }
+          />
+          <Route
+            path="/candidatos"
+            element={
+              <RotaProtegida perfis={['CHEFE_SECAO']}>
+                <CandidatosPage />
+              </RotaProtegida>
+            }
+          />
+          <Route
+            path="/candidatos/novo"
+            element={
+              <RotaProtegida perfis={['CHEFE_SECAO']}>
+                <CandidatoFormPage />
+              </RotaProtegida>
+            }
+          />
+          <Route
+            path="/candidatos/:id/editar"
+            element={
+              <RotaProtegida perfis={['CHEFE_SECAO']}>
+                <CandidatoFormPage />
+              </RotaProtegida>
+            }
+          />
+          <Route
+            path="/eleicoes"
+            element={
+              <RotaProtegida perfis={['CHEFE_SECAO']}>
+                <EleicoesPage />
+              </RotaProtegida>
+            }
+          />
+          <Route
+            path="/eleicoes/nova"
+            element={
+              <RotaProtegida perfis={['CHEFE_SECAO']}>
+                <EleicaoFormPage />
+              </RotaProtegida>
+            }
+          />
+          <Route
+            path="/eleicoes/:id/editar"
+            element={
+              <RotaProtegida perfis={['CHEFE_SECAO']}>
+                <EleicaoFormPage />
+              </RotaProtegida>
+            }
+          />
+          <Route
+            path="/eleicoes/:id"
+            element={
+              <RotaProtegida perfis={['CHEFE_SECAO']}>
+                <EleicaoDetalhePage />
+              </RotaProtegida>
+            }
+          />
+
+          {/* Eleitor (o candidato também é ELEITOR) */}
+          <Route
+            path="/votar"
+            element={
+              <RotaProtegida perfis={['ELEITOR']}>
+                <VotarPage />
+              </RotaProtegida>
+            }
+          />
+          <Route
+            path="/votacao/:eleicaoId/confirmado"
+            element={
+              <RotaProtegida perfis={['ELEITOR']}>
+                <VotoConfirmadoPage />
+              </RotaProtegida>
+            }
+          />
+          <Route
+            path="/votacao/:eleicaoId"
+            element={
+              <RotaProtegida perfis={['ELEITOR']}>
+                <VotacaoPage />
+              </RotaProtegida>
+            }
+          />
+
+          {/* Compartilhadas */}
+          <Route
+            path="/partidos"
+            element={
+              <RotaProtegida>
+                <PartidosPage />
+              </RotaProtegida>
+            }
+          />
+          <Route
+            path="/apuracao"
+            element={
+              <RotaProtegida>
+                <ApuracaoPage />
+              </RotaProtegida>
+            }
+          />
+          <Route
+            path="/apuracao/:id"
+            element={
+              <RotaProtegida>
+                <ApuracaoDetalhePage />
+              </RotaProtegida>
+            }
+          />
+
           <Route path="/" element={<RedirecionarRaiz />} />
           <Route path="*" element={<NotFoundPage />} />
         </IonRouterOutlet>

@@ -164,7 +164,7 @@ Convenção de commits: **Conventional Commits** (`feat:`, `fix:`, `test:`, `doc
 a URL da máquina na rede local:
 
 ```powershell
-$env:VITE_API_URL = "http://192.168.0.15:8080"
+$env:VITE_API_URL = "http://192.168.0.15:8083"
 npm run build
 npx cap sync android
 ```
@@ -200,7 +200,7 @@ E registrar no `SecurityConfig` com `http.cors(Customizer.withDefaults())`.
 ### 4.4 HTTP no Android
 
 `capacitor.config.ts` já define `server.cleartext: true` e
-`android.allowMixedContent: true` para permitir `http://<IP>:8080` no APK.
+`android.allowMixedContent: true` para permitir `http://<IP>:8083` no APK.
 
 ### 4.5 Perfis
 
@@ -267,19 +267,19 @@ A regra “candidato só vê o próprio cargo” é decidida pelos dados da API
 ## 6. Checklist do enunciado
 
 - [ ] Link do repositório Git
-- [ ] README com instruções de execução
+- [x] README com instruções de execução
 - [ ] APK gerado e instalado no Android
-- [ ] Tela com os nomes dos integrantes
-- [ ] Login funcionando (Chefe e Eleitor)
-- [ ] Navegação entre telas
-- [ ] Funcionalidades diferentes por perfil
-- [ ] Cadastro realizado pelo Chefe (eleitores, candidatos, partidos)
-- [ ] Abertura da eleição
-- [ ] Votação por Eleitor (teclado/confirmação)
-- [ ] Acompanhamento da evolução da votação
-- [ ] Visualização dos resultados
-- [ ] Integração real com a API (sem dados mockados)
-- [ ] Tratamento de erros (401, falha de rede, eleição fechada, voto repetido, 404)
+- [x] Tela com os nomes dos integrantes
+- [x] Login funcionando (Chefe e Eleitor)
+- [x] Navegação entre telas
+- [x] Funcionalidades diferentes por perfil
+- [x] Cadastro realizado pelo Chefe (eleitores, candidatos, partidos)
+- [x] Abertura da eleição
+- [x] Votação por Eleitor (teclado/confirmação)
+- [x] Acompanhamento da evolução da votação
+- [x] Visualização dos resultados
+- [x] Integração real com a API (sem dados mockados)
+- [x] Tratamento de erros (401, falha de rede, eleição fechada, voto repetido, 404)
 - [ ] Princípios SOLID documentados nas branches
 
 ---
@@ -293,3 +293,43 @@ A regra “candidato só vê o próprio cargo” é decidida pelos dados da API
 - **Android:** testar o botão voltar e o teclado sobrepondo o conteúdo.
 - **Cache:** TanStack Query já evita refetch desnecessário; use `refetchInterval`
   apenas nas telas de apuração.
+
+---
+
+## 8. Estado da implementação (fases 1–5)
+
+O plano acima é o roteiro; esta seção registra o que está de fato no repositório.
+
+### Arquivos por camada
+
+| Camada | Arquivos |
+| --- | --- |
+| Serviços | `authService`, `eleitoresService`, `partidosService`, `candidatosService`, `eleicoesService`, `votacaoService`, `apuracaoService` |
+| Hooks de dados | `useEleitores`, `usePartidos`, `useCandidatos`, `useEleicoes`, `useVotacao`, `useApuracao`, `useToast` |
+| Componentes | `AppHeader`, `AppFooter`, `AppToast`, `CampoTexto`, `CampoSelect`, `EstadoVazio`, `EstadoErro`, `StatusEleicaoBadge`, `RotaProtegida`, `SessaoProvider`, `TelaCarregando` |
+| Páginas | `LoginPage`, `InicioPage`, `IntegrantesPage`, `NotFoundPage`, `EleitoresPage`, `EleitorFormPage`, `PartidosPage`, `CandidatosPage`, `CandidatoFormPage`, `EleicoesPage`, `EleicaoFormPage`, `EleicaoDetalhePage`, `VotarPage`, `VotacaoPage`, `VotoConfirmadoPage`, `ApuracaoPage`, `ApuracaoDetalhePage` |
+| Utilitários | `lib/env.ts`, `lib/formato.ts` (CPF, título, data, hora, percentual), `lib/votacaoLocal.ts` (progresso da votação em `sessionStorage`) |
+
+Os nomes planejados na seção 3 (`FormField`, `EmptyState`, `ResultadoPage`, …) foram
+implementados como `CampoTexto`, `EstadoVazio`, `ApuracaoDetalhePage` etc.
+
+### Decisões de implementação
+
+- **Votação em duas etapas:** `registro` apenas devolve o resumo; `confirmacao` grava.
+  O progresso por cargo fica em `sessionStorage` para retomar o fluxo, mas a fonte da
+  verdade continua sendo o `409` do back-end para voto repetido.
+- **Apuração:** a mesma tela serve parcial e final (`ApuracaoDetalhePage`), escolhendo o
+  endpoint pelo status da eleição. Parcial atualiza a cada 10 s; final não faz polling.
+- **Gráficos:** barras em CSS acessíveis (sem dependência nova), com percentual e votos
+  em texto.
+- **Candidato:** não existe perfil `CANDIDATO` no back-end; o candidato é um `ELEITOR`
+  e a apuração restrita ao próprio cargo é aplicada pelo back-end (403 nos demais).
+
+### Testes
+
+- Unitários: `npm run test:unit` (Vitest).
+- End-to-end: `npm run test:e2e` (Playwright). O teste `e2e/fluxo-completo.spec.ts`
+  exercita o fluxo real contra o back-end em `http://localhost:8083`: o Chefe cria a
+  eleição e as candidaturas pela interface, abre a votação, o Eleitor vota pelo teclado
+  numérico e a apuração é conferida. **O back-end precisa estar rodando.**
+- Verificação rápida da API: o README lista os endpoints e credenciais de demonstração.

@@ -17,8 +17,10 @@ import {
   barChartOutline,
   checkmarkDoneCircleOutline,
   createOutline,
+  flagOutline,
   logOutOutline,
   megaphoneOutline,
+  peopleCircleOutline,
   peopleOutline,
   personCircleOutline,
 } from 'ionicons/icons';
@@ -29,6 +31,67 @@ import AppHeader from '../components/AppHeader';
 import { useAuth } from '../hooks/useAuth';
 import { PERFIL_LABEL } from '../types/dominio';
 import './InicioPage.css';
+
+interface Atalho {
+  icone: string;
+  titulo: string;
+  descricao: string;
+  rota: string;
+}
+
+const ATALHOS_CHEFE: Atalho[] = [
+  {
+    icone: peopleOutline,
+    titulo: 'Eleitores',
+    descricao: 'Cadastro e manutenção de eleitores',
+    rota: '/eleitores',
+  },
+  {
+    icone: megaphoneOutline,
+    titulo: 'Candidatos',
+    descricao: 'Candidaturas por eleição, cargo e partido',
+    rota: '/candidatos',
+  },
+  {
+    icone: flagOutline,
+    titulo: 'Partidos',
+    descricao: 'Legendas registradas no TSE',
+    rota: '/partidos',
+  },
+  {
+    icone: createOutline,
+    titulo: 'Eleições',
+    descricao: 'Criar eleição, abrir e encerrar votação',
+    rota: '/eleicoes',
+  },
+  {
+    icone: barChartOutline,
+    titulo: 'Apuração',
+    descricao: 'Acompanhar votos em tempo real',
+    rota: '/apuracao',
+  },
+];
+
+const ATALHOS_ELEITOR: Atalho[] = [
+  {
+    icone: checkmarkDoneCircleOutline,
+    titulo: 'Votar',
+    descricao: 'Escolha seu candidato por cargo',
+    rota: '/votar',
+  },
+  {
+    icone: barChartOutline,
+    titulo: 'Apuração',
+    descricao: 'Acompanhe a evolução da votação',
+    rota: '/apuracao',
+  },
+  {
+    icone: flagOutline,
+    titulo: 'Partidos',
+    descricao: 'Consulte as legendas registradas',
+    rota: '/partidos',
+  },
+];
 
 const InicioPage: React.FC = () => {
   const navigate = useNavigate();
@@ -43,17 +106,7 @@ const InicioPage: React.FC = () => {
     navigate('/login', { replace: true });
   };
 
-  const atalhos = ehChefe
-    ? [
-        { icone: peopleOutline, titulo: 'Eleitores', descricao: 'Cadastro e manutenção de eleitores' },
-        { icone: megaphoneOutline, titulo: 'Candidatos', descricao: 'Cadastro de candidatos e partidos' },
-        { icone: createOutline, titulo: 'Eleições', descricao: 'Criar eleição, abrir e encerrar votação' },
-        { icone: barChartOutline, titulo: 'Apuração', descricao: 'Acompanhar votos em tempo real' },
-      ]
-    : [
-        { icone: checkmarkDoneCircleOutline, titulo: 'Votar', descricao: 'Escolha seu candidato por cargo' },
-        { icone: barChartOutline, titulo: 'Apuração', descricao: 'Acompanhe a evolução da votação' },
-      ];
+  const atalhos = ehChefe ? ATALHOS_CHEFE : ATALHOS_ELEITOR;
 
   return (
     <IonPage>
@@ -89,18 +142,20 @@ const InicioPage: React.FC = () => {
 
         <IonList inset>
           {atalhos.map((atalho) => (
-            <IonItem key={atalho.titulo} detail={false}>
+            <IonItem key={atalho.titulo} button detail onClick={() => navigate(atalho.rota)}>
               <IonIcon slot="start" icon={atalho.icone} color="primary" aria-hidden="true" />
               <IonLabel>
                 <h3>{atalho.titulo}</h3>
                 <p>{atalho.descricao}</p>
               </IonLabel>
-              <IonBadge slot="end" color="warning">
-                Em breve
-              </IonBadge>
             </IonItem>
           ))}
         </IonList>
+
+        <IonButton expand="block" fill="clear" onClick={() => navigate('/integrantes')} className="inicio-integrantes">
+          <IonIcon slot="start" icon={peopleCircleOutline} aria-hidden="true" />
+          Integrantes do grupo
+        </IonButton>
 
         <IonButton expand="block" fill="outline" color="danger" onClick={aoSair} className="inicio-sair">
           <IonIcon slot="start" icon={logOutOutline} aria-hidden="true" />
