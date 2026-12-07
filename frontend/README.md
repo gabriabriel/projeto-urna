@@ -109,7 +109,7 @@ mostra **apenas o cargo da própria candidatura**.
 
 ```powershell
 # 1. Build web apontando para a API acessível pelo celular
-$env:VITE_API_URL = "http://192.168.0.15:8083"
+$env:VITE_API_URL = "http://192.168.1.37:8083"
 npm run build
 
 # 2. Sincronizar com o projeto nativo
@@ -122,8 +122,18 @@ cd android
 
 O APK fica em `android/app/build/outputs/apk/debug/app-debug.apk`.
 
-> A URL é "assada" no build. Se o IP da máquina mudar, gere o APK novamente com o novo
-> `VITE_API_URL`. Para instalar: `adb install -r android/app/build/outputs/apk/debug/app-debug.apk`.
+O APK já gerado neste repositório aponta para `http://192.168.1.37:8083` (Wi-Fi local).
+Para o celular acessar a API, a porta 8083 precisa estar liberada no firewall do Windows
+(execute em um PowerShell **como administrador**):
+
+```powershell
+netsh advfirewall firewall add rule name="Projeto Urna API 8083" dir=in action=allow protocol=TCP localport=8083 profile=private,domain
+```
+
+> A URL é "assada" no build. Se o IP da máquina mudar (ou se o celular estiver em rede
+> móvel), gere o APK novamente com o novo `VITE_API_URL` — por exemplo a URL HTTPS de um
+> túnel (`cloudflared tunnel --url http://localhost:8083` ou `ngrok http 8083`).
+> Para instalar: `adb install -r android/app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Telas
 

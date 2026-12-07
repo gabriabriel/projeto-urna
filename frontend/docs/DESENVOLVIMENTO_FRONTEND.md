@@ -333,3 +333,9 @@ implementados como `CampoTexto`, `EstadoVazio`, `ApuracaoDetalhePage` etc.
   eleição e as candidaturas pela interface, abre a votação, o Eleitor vota pelo teclado
   numérico e a apuração é conferida. **O back-end precisa estar rodando.**
 - Verificação rápida da API: o README lista os endpoints e credenciais de demonstração.
+
+### APK
+
+`android/app/build/outputs/apk/debug/app-debug.apk` gerado com
+`VITE_API_URL=http://192.168.1.37:8083` (Wi-Fi local, perfil `dev` do back-end na 8083).
+Para regenerar com outro endereço, veja a seção **Android (APK)** do README.
