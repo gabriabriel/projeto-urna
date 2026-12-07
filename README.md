@@ -406,6 +406,18 @@ Não é preciso nenhum perfil especial: o antigo perfil `stub` (`cadastro/dev`) 
 `eleicao` real foi integrado. Se a sua configuração de execução ainda tiver `-Dspring.profiles.active=stub`, ela
 continua funcionando (o perfil simplesmente não ativa mais nada), mas pode ser apagada.
 
+#### Sem MySQL: perfil `dev` com H2 em memória
+
+Para demonstrar a aplicação (ou rodar o front-end) numa máquina sem MySQL/Docker:
+
+```powershell
+mvn spring-boot:run -Dspring-boot.run.profiles=dev
+```
+
+O perfil `dev` (`application-dev.yml`) sobe o **H2 em memória** na porta **8083**, cria o schema pelo
+Hibernate e semeia o Chefe da Seção (`chefe` / `admin123`) e os 30 partidos usados pela demonstração.
+O Flyway fica desligado nesse perfil; ao reiniciar, os dados voltam ao estado inicial.
+
 ### Roteiro de demonstração (Swagger, Postman ou Insomnia)
 
 1. `POST /auth/login` como `chefe` / `admin123`.
