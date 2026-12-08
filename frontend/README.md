@@ -108,6 +108,13 @@ mostra **apenas o cargo da própria candidatura**.
 ## Android (APK)
 
 ```powershell
+# Um comando: build web + cap sync + gradle + cópia para apk/
+./scripts/gerar-apk.ps1 -ApiUrl https://projeto-urna-api.onrender.com
+```
+
+Manual, se preferir:
+
+```powershell
 # 1. Build web apontando para a API acessível pelo celular
 $env:VITE_API_URL = "http://192.168.1.37:8083"
 npm run build
@@ -131,9 +138,10 @@ Para o celular acessar a API, a porta 8083 precisa estar liberada no firewall do
 netsh advfirewall firewall add rule name="Projeto Urna API 8083" dir=in action=allow protocol=TCP localport=8083 profile=private,domain
 ```
 
-> A URL é "assada" no build. Se o IP da máquina mudar (ou se o celular estiver em rede
-> móvel), gere o APK novamente com o novo `VITE_API_URL` — por exemplo a URL HTTPS de um
-> túnel (`cloudflared tunnel --url http://localhost:8083` ou `ngrok http 8083`).
+> A URL é "assada" no build. Se o IP da máquina mudar, gere o APK novamente com o novo
+> `VITE_API_URL`. Para usar em rede móvel (4G), suba a API na nuvem e gere com a URL HTTPS
+> pública (veja a seção **Deploy na nuvem** do README do back-end) — assim não depende de
+> Wi-Fi, firewall nem do PC ligado.
 > Para instalar: `adb install -r android/app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Telas
