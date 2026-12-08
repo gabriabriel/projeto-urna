@@ -1,0 +1,12 @@
+# Build e artefatos locais não entram no contexto do Docker.
+target/
+.git/
+.github/
+.idea/
+docs/
+*.iml
+*.log
+
+# Banco local e volumes
+*.mv.db
+*.trace.db

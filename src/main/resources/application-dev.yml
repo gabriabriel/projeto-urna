@@ -19,4 +19,5 @@ spring:
     enabled: false
 
 server:
-  port: ${SERVER_PORT:8083}
+  # PORT é injetado por plataformas de nuvem; SERVER_PORT vale no Docker/local.
+  port: ${PORT:${SERVER_PORT:8083}}

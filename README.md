@@ -377,7 +377,7 @@ e salve o conteúdo em `docs/openapi.json`.
 - JDK 17 ou superior (testado com JDK 24)
 - Maven (ou o Maven embutido no IntelliJ)
 - MySQL 8.0.16+ **ou** Docker (para o `docker compose`)
-- Docker Desktop, apenas para os testes de integração
+- Docker Desktop (opcional): para os testes de integração ou para rodar API + MySQL em containers
 
 ### 1. Banco de dados
 
@@ -390,7 +390,7 @@ GRANT ALL PRIVILEGES ON eleicao.* TO 'eleicao'@'localhost';
 FLUSH PRIVILEGES;
 ```
 
-Opção B, MySQL em container: `docker compose up -d` (usa o `docker-compose.yml` da raiz: banco e usuário `eleicao`).
+Opção B, MySQL em container: `docker compose up -d mysql` (usa o `docker-compose.yml` da raiz: banco e usuário `eleicao`).
 
 As tabelas e os dados iniciais são criados pelo Flyway na primeira execução.
 
@@ -406,6 +406,22 @@ Não é preciso nenhum perfil especial: o antigo perfil `stub` (`cadastro/dev`) 
 `eleicao` real foi integrado. Se a sua configuração de execução ainda tiver `-Dspring.profiles.active=stub`, ela
 continua funcionando (o perfil simplesmente não ativa mais nada), mas pode ser apagada.
 
+#### Tudo em Docker: API + MySQL
+
+Ainda mais simples, sem instalar JDK/Maven/MySQL: o `Dockerfile` gera o JAR em um build multi-stage e o
+`docker-compose.yml` sobe **MySQL + API** já configurados (Flyway cria o schema e os dados iniciais).
+
+```powershell
+docker compose up -d --build
+docker compose logs -f api      # acompanhar a subida
+```
+
+A API fica em `http://localhost:8083` (porta 8083 do host → 8080 do container). No celular, use
+`http://<IP-da-máquina>:8083`. Para derrubar: `docker compose down`; para apagar também o banco:
+`docker compose down -v`.
+
+> As migrações V2/V3 já criam o Chefe da Seção (`chefe` / `admin123`) e os 30 partidos, igual ao MySQL local.
+
 #### Sem MySQL: perfil `dev` com H2 em memória
 
 Para demonstrar a aplicação (ou rodar o front-end) numa máquina sem MySQL/Docker:
@@ -417,6 +433,50 @@ mvn spring-boot:run -Dspring-boot.run.profiles=dev
 O perfil `dev` (`application-dev.yml`) sobe o **H2 em memória** na porta **8083**, cria o schema pelo
 Hibernate e semeia o Chefe da Seção (`chefe` / `admin123`) e os 30 partidos usados pela demonstração.
 O Flyway fica desligado nesse perfil; ao reiniciar, os dados voltam ao estado inicial.
+
+#### Deploy na nuvem (Render)
+
+O repositório já está pronto para deploy em container: `Dockerfile` (build multi-stage) e o blueprint
+`render.yaml`. O deploy usa o perfil `dev` (H2 em memória), então **não precisa de banco externo**.
+
+**Opção 1 — Blueprint (recomendado, ~2 minutos)**
+
+1. Acesse https://render.com e entre com o GitHub.
+2. **New → Blueprint**, selecione o repositório `gabriabriel/projeto-urna` (é público).
+3. Confirme o serviço `projeto-urna-api` (plano free, health check em `/v3/api-docs`) e clique em **Apply**.
+4. Quando o status ficar **Live**, copie a URL exibida no topo do serviço
+   (`https://projeto-urna-api.onrender.com` ou um nome gerado pelo Render).
+
+**Opção 2 — Web Service manual**
+
+1. **New → Web Service**, conecte o repositório, escolha **Docker** e o `Dockerfile` da raiz.
+2. Variáveis de ambiente:
+
+| Variável | Valor |
+|---|---|
+| `SPRING_PROFILES_ACTIVE` | `dev` (H2 em memória, sem MySQL) |
+| `JWT_SECRET` | uma string aleatória de 32+ caracteres |
+| `JAVA_TOOL_OPTIONS` | `-XX:MaxRAMPercentage=70` |
+
+3. Health check: `/v3/api-docs`.
+
+> O plano free do Render hiberna após ~15 minutos sem acesso e o H2 é em memória: ao acordar/reiniciar,
+> os dados voltam ao estado inicial (`chefe` / `admin123` + 30 partidos). Para persistir, troque para o
+> perfil padrão (MySQL) e defina `DB_URL`, `DB_USER` e `DB_PASSWORD` apontando para um MySQL gerenciado
+> (ex.: Aiven free) — o Flyway cria o schema na primeira subida.
+
+**Teste rápido na nuvem**
+
+```powershell
+curl.exe -s -o NUL -w "api: %{http_code}`n" https://SUA-URL.onrender.com/v3/api-docs
+$body = '{"login":"chefe","senha":"admin123"}'
+curl.exe -s https://SUA-URL.onrender.com/auth/login -H "Content-Type: application/json" -d $body
+```
+
+O front-end/APK usa essa URL em `VITE_API_URL`.
+
+> Plataformas como Render, Railway e Cloud Run injetam a variável `PORT`; o `application.yml` já a
+> respeita (`server.port: ${PORT:${SERVER_PORT:8080}}`).
 
 ### Roteiro de demonstração (Swagger, Postman ou Insomnia)
 

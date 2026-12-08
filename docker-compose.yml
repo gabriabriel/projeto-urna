@@ -1,6 +1,11 @@
-# Sobe o MySQL local para desenvolvimento:  docker compose up -d
-# Derrubar:                                  docker compose down
-# Apagar os dados também:                    docker compose down -v
+# Sobe a API + o MySQL local para desenvolvimento:  docker compose up -d --build
+# Só o banco:                                     docker compose up -d mysql
+# Derrubar:                                       docker compose down
+# Apagar os dados também:                         docker compose down -v
+#
+# A API fica em http://localhost:8083 (mapeada para a porta 8080 do container).
+# No celular, use http://<IP-da-máquina>:8083 — as tabelas e os dados iniciais
+# (Chefe da Seção e partidos) são criados pelo Flyway na primeira execução.
 services:
   mysql:
     image: mysql:8.4
@@ -21,6 +26,25 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: eleicao-api
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/eleicao?serverTimezone=America/Sao_Paulo&allowPublicKeyRetrieval=true&useSSL=false
+      DB_USER: eleicao
+      DB_PASSWORD: eleicao
+      TZ: America/Sao_Paulo
+      # Apenas para desenvolvimento; em produção defina um segredo próprio.
+      JWT_SECRET: dev-docker-local-troque-em-producao-0123456789
+    ports:
+      - "8083:8080"
 
 volumes:
   eleicao-mysql-data:

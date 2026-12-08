@@ -1,0 +1,30 @@
+# Blueprint do Render (https://render.com/docs/blueprint-spec).
+#
+# No painel do Render: New → Blueprint → selecione este repositório.
+# O serviço sobe o Dockerfile da raiz e usa o perfil `dev` (H2 em memória),
+# ou seja, sem banco externo: o Flyway fica desligado e o DadosIniciaisH2
+# semeia o Chefe da Seção (chefe / admin123) e os 30 partidos.
+#
+# Para usar MySQL gerenciado (dados persistentes), remova SPRING_PROFILES_ACTIVE
+# e descomente DB_URL/DB_USER/DB_PASSWORD preenchendo os valores no painel.
+services:
+  - type: web
+    name: projeto-urna-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /v3/api-docs
+    autoDeploy: true
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: dev
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JAVA_TOOL_OPTIONS
+        value: -XX:MaxRAMPercentage=70
+      # - key: DB_URL
+      #   sync: false
+      # - key: DB_USER
+      #   sync: false
+      # - key: DB_PASSWORD
+      #   sync: false
