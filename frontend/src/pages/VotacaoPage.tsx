@@ -20,7 +20,6 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
-import AppFooter from '../components/AppFooter';
 import AppHeader from '../components/AppHeader';
 import EstadoErro from '../components/EstadoErro';
 import EstadoVazio from '../components/EstadoVazio';
@@ -248,7 +247,6 @@ const VotacaoPage: React.FC = () => {
             }
           />
         </IonContent>
-        <AppFooter />
       </IonPage>
     );
   }
@@ -264,7 +262,6 @@ const VotacaoPage: React.FC = () => {
             acao={{ texto: 'Voltar', onClick: () => navigate('/votar') }}
           />
         </IonContent>
-        <AppFooter />
       </IonPage>
     );
   }
@@ -303,7 +300,6 @@ const VotacaoPage: React.FC = () => {
             </IonButton>
           </div>
         </IonContent>
-        <AppFooter />
       </IonPage>
     );
   }
@@ -328,7 +324,6 @@ const VotacaoPage: React.FC = () => {
             </IonButton>
           </div>
         </IonContent>
-        <AppFooter />
       </IonPage>
     );
   }
@@ -378,7 +373,6 @@ const VotacaoPage: React.FC = () => {
             </IonButton>
           </div>
         </IonContent>
-        <AppFooter />
       </IonPage>
     );
   }
@@ -475,8 +469,6 @@ const VotacaoPage: React.FC = () => {
           ))}
         </div>
       </IonContent>
-
-      <AppFooter />
     </IonPage>
   );
 };

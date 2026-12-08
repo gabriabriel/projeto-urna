@@ -2,7 +2,6 @@ import { IonButton, IonCard, IonCardContent, IonContent, IonIcon, IonPage, IonSp
 import { barChartOutline, checkmarkDoneCircleOutline } from 'ionicons/icons';
 import { useNavigate } from 'react-router-dom';
 
-import AppFooter from '../components/AppFooter';
 import AppHeader from '../components/AppHeader';
 import EstadoErro from '../components/EstadoErro';
 import EstadoVazio from '../components/EstadoVazio';
@@ -73,8 +72,6 @@ const VotarPage: React.FC = () => {
           ))}
         </div>
       </IonContent>
-
-      <AppFooter />
     </IonPage>
   );
 };

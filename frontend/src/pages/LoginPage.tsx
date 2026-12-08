@@ -6,7 +6,6 @@ import { Controller, useForm } from 'react-hook-form';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 
-import AppFooter from '../components/AppFooter';
 import { useAuth } from '../hooks/useAuth';
 import { useTelaAtiva } from '../hooks/useTelaAtiva';
 import { apiErrorMessage } from '../services/api';
@@ -127,8 +126,6 @@ const LoginPage: React.FC = () => {
           </IonNote>
         </div>
       </IonContent>
-
-      <AppFooter />
     </IonPage>
   );
 };

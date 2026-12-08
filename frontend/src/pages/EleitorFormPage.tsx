@@ -5,7 +5,6 @@ import { Controller, useForm } from 'react-hook-form';
 import { useNavigate, useParams } from 'react-router-dom';
 import { z } from 'zod';
 
-import AppFooter from '../components/AppFooter';
 import AppHeader from '../components/AppHeader';
 import AppToast from '../components/AppToast';
 import CampoTexto from '../components/CampoTexto';
@@ -251,7 +250,6 @@ const EleitorFormPage: React.FC = () => {
         </form>
       </IonContent>
 
-      <AppFooter />
       <AppToast toast={toast} onFechar={fechar} />
     </IonPage>
   );

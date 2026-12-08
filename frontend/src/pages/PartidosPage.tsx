@@ -1,7 +1,6 @@
 import { IonCard, IonCardContent, IonContent, IonPage, IonSearchbar, IonSpinner } from '@ionic/react';
 import { useState } from 'react';
 
-import AppFooter from '../components/AppFooter';
 import AppHeader from '../components/AppHeader';
 import EstadoErro from '../components/EstadoErro';
 import EstadoVazio from '../components/EstadoVazio';
@@ -66,8 +65,6 @@ const PartidosPage: React.FC = () => {
           ))}
         </div>
       </IonContent>
-
-      <AppFooter />
     </IonPage>
   );
 };

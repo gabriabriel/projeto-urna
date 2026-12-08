@@ -13,7 +13,6 @@ import { addOutline, createOutline, trashOutline } from 'ionicons/icons';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-import AppFooter from '../components/AppFooter';
 import AppHeader from '../components/AppHeader';
 import AppToast from '../components/AppToast';
 import EstadoErro from '../components/EstadoErro';
@@ -147,7 +146,6 @@ const EleitoresPage: React.FC = () => {
         />
       </IonContent>
 
-      <AppFooter />
       <AppToast toast={toast} onFechar={fechar} />
     </IonPage>
   );

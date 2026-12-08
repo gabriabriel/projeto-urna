@@ -10,7 +10,6 @@ import {
 } from '@ionic/react';
 import { logoGithub, peopleCircleOutline } from 'ionicons/icons';
 
-import AppFooter from '../components/AppFooter';
 import AppHeader from '../components/AppHeader';
 import { INTEGRANTES } from '../lib/integrantes';
 import './IntegrantesPage.css';
@@ -47,8 +46,6 @@ const IntegrantesPage: React.FC = () => (
         </IonCard>
       ))}
     </IonContent>
-
-    <AppFooter />
   </IonPage>
 );
 

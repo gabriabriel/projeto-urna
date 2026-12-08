@@ -14,7 +14,6 @@ import { addOutline, barChartOutline, createOutline, lockOpenOutline, stopOutlin
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
-import AppFooter from '../components/AppFooter';
 import AppHeader from '../components/AppHeader';
 import AppToast from '../components/AppToast';
 import EstadoErro from '../components/EstadoErro';
@@ -337,7 +336,6 @@ const EleicaoDetalhePage: React.FC = () => {
         />
       </IonContent>
 
-      <AppFooter />
       <AppToast toast={toast} onFechar={fechar} />
     </IonPage>
   );

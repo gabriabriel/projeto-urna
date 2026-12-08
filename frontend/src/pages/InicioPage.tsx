@@ -26,7 +26,6 @@ import {
 } from 'ionicons/icons';
 import { useNavigate } from 'react-router-dom';
 
-import AppFooter from '../components/AppFooter';
 import AppHeader from '../components/AppHeader';
 import { useAuth } from '../hooks/useAuth';
 import { PERFIL_LABEL } from '../types/dominio';
@@ -162,8 +161,6 @@ const InicioPage: React.FC = () => {
           Sair
         </IonButton>
       </IonContent>
-
-      <AppFooter />
     </IonPage>
   );
 };

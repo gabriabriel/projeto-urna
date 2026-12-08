@@ -91,14 +91,6 @@
   }
 }
 
-/* Rodapé com integrantes */
-.rodape-integrantes {
-  padding: 6px 12px;
-  font-size: 0.72rem;
-  color: var(--ion-color-medium-shade);
-  text-align: center;
-}
-
 /* Bloco central de carregamento */
 .tela-carregando {
   display: flex;

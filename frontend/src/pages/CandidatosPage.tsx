@@ -14,7 +14,6 @@ import { addOutline, createOutline, trashOutline } from 'ionicons/icons';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-import AppFooter from '../components/AppFooter';
 import AppHeader from '../components/AppHeader';
 import AppToast from '../components/AppToast';
 import CampoSelect from '../components/CampoSelect';
@@ -203,7 +202,6 @@ const CandidatosPage: React.FC = () => {
         />
       </IonContent>
 
-      <AppFooter />
       <AppToast toast={toast} onFechar={fechar} />
     </IonPage>
   );
