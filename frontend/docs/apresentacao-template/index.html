@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Projeto Urna — Seminário FSI (modelo)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* ================= TEMA (modelo Seminário FSI) ================= */
+:root {
+  --stage-bg: #d8dde3;
+  --ink: #2b2b2b;
+  --ink-soft: #4d4d4d;
+  --muted: #6f6f6f;
+  --blue: #2e6e9e;
+  --blue-dark: #1f4e73;
+  --line: #c9d4de;
+  --panel: #f4f8fb;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* ================= BASE FIJA 16:9 (viewport-base.css) ================= */
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   Include this ENTIRE file in every presentation.
+   Slides are authored at 1920×1080 and scaled as a whole.
+   =========================================== */
+
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 3. Fixed 16:9 design canvas.
+   JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+
+/* 4. Slides stack inside the fixed stage.
+   Content must be laid out at 1920×1080, not reflowed per device. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* 6. Presentation chrome stays outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .deck-controls {
+        display: none !important;
+    }
+}
+
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+
+/* ================= ANIMAÇÕES ================= */
+.reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
+.slide.visible .reveal { opacity: 1; transform: translateY(0); }
+.d1 { transition-delay: .08s; } .d2 { transition-delay: .18s; } .d3 { transition-delay: .28s; }
+.d4 { transition-delay: .38s; } .d5 { transition-delay: .48s; }
+
+/* ================= ESTRUTURA (padrão do modelo) ================= */
+.slide { font-family: 'Archivo', sans-serif; color: var(--ink); background: #ffffff; }
+.shead { position: absolute; top: 30px; left: 54px; display: flex; align-items: center; gap: 20px; }
+.shead .logo-unirio { height: 62px; width: auto; }
+.shead .logo-bsi { height: 62px; width: auto; }
+.shead-txt { font-size: 26px; color: var(--ink); margin-left: 8px; }
+.pageno { position: absolute; right: 54px; bottom: 28px; font-size: 20px; color: #9a9a9a; }
+.content { position: absolute; inset: 0; padding: 150px 110px 90px; }
+h2.stitle { font-size: 56px; font-weight: 700; color: #222; margin-bottom: 38px; }
+.body-txt { font-size: 30px; line-height: 1.5; color: var(--ink-soft); }
+.bullets { list-style: none; }
+.bullets li { font-size: 31px; line-height: 1.42; color: var(--ink-soft); padding: 11px 0 11px 40px; position: relative; }
+.bullets li::before { content: "▪"; position: absolute; left: 2px; top: 11px; font-size: 24px; color: var(--blue); }
+.bullets li b { color: var(--ink); }
+.shot { border: 1px solid #dfe4ea; border-radius: 8px; box-shadow: 0 14px 44px rgba(20,40,60,.14); display: block; }
+.shot-tall { height: 730px; width: auto; }
+.shot-wide { width: 1080px; height: 610px; object-fit: cover; object-position: center 24%; }
+.split { display: flex; gap: 80px; align-items: flex-start; }
+.split .side { flex: 1; }
+
+/* ================= CAPA (modelo) ================= */
+.cover { position: absolute; inset: 0; }
+.cover-center { position: absolute; top: 190px; left: 0; right: 0; text-align: center; padding: 0 220px; }
+.cover-title { font-size: 88px; font-weight: 600; line-height: 1.16; color: #222; }
+.cover-sub { font-size: 40px; color: var(--muted); margin-top: 40px; font-weight: 500; }
+.cover-autores { font-size: 37px; color: var(--ink-soft); margin-top: 74px; }
+.cover-alunos { font-size: 35px; color: var(--muted); margin-top: 22px; }
+.cover .logo-unirio-big { position: absolute; left: 100px; bottom: 54px; height: 185px; width: auto; }
+.cover .logo-bsi-big { position: absolute; right: 100px; bottom: 54px; height: 185px; width: auto; }
+
+/* ================= SUMÁRIO (modelo) ================= */
+.sum-row { display: flex; align-items: baseline; padding: 17px 0; }
+.sum-num { width: 150px; font-size: 31px; color: var(--ink); }
+.sum-lbl { font-size: 33px; color: var(--ink); }
+
+/* ================= DIVISOR (modelo) ================= */
+.divider-title { font-size: 68px; font-weight: 800; color: #191919; text-align: center; text-transform: uppercase; letter-spacing: .01em; }
+.divider-wrap { position: absolute; inset: 0; padding: 190px 110px 80px; display: flex; flex-direction: column; align-items: center; }
+.divider-img { margin-top: 58px; }
+
+/* ================= PERFIS ================= */
+.perfis { display: flex; gap: 64px; margin-top: 18px; }
+.perfil { flex: 1; }
+.perfil h3 { font-size: 36px; font-weight: 700; color: var(--blue-dark); margin-bottom: 22px; }
+.perfil .bullets li { font-size: 28px; padding-top: 8px; padding-bottom: 8px; }
+
+/* ================= PASSOS NUMERADOS ================= */
+.passos { list-style: none; margin-top: 8px; }
+.passos li { display: flex; gap: 30px; align-items: flex-start; padding: 17px 0; border-bottom: 1px solid #eef1f4; }
+.passos .pn { flex: 0 0 auto; width: 58px; height: 58px; border-radius: 14px; background: var(--blue); color: #fff;
+  display: flex; align-items: center; justify-content: center; font-size: 29px; font-weight: 700; }
+.passos h4 { font-size: 33px; font-weight: 700; color: var(--ink); }
+.passos p { font-size: 28px; color: var(--muted); line-height: 1.4; margin-top: 4px; }
+
+/* ================= ARQUITETURA ================= */
+.stack { display: flex; flex-direction: column; gap: 10px; width: 1020px; margin-top: 6px; }
+.layer { border: 2px solid var(--line); border-radius: 14px; background: var(--panel); padding: 24px 32px;
+  display: flex; align-items: baseline; gap: 30px; }
+.layer .lname { font-size: 31px; font-weight: 700; color: var(--blue-dark); min-width: 330px; }
+.layer .ldesc { font-size: 27px; color: var(--ink-soft); }
+.layer.hot { border-color: var(--blue); background: #eaf2f8; }
+.arrowdn { font-size: 24px; color: var(--blue); padding-left: 54px; line-height: .5; }
+.solid-box { position: absolute; right: 110px; top: 300px; width: 560px; border: 2px solid var(--blue);
+  border-radius: 16px; padding: 34px 38px; background: #ffffff; }
+.solid-box h4 { font-size: 23px; letter-spacing: .14em; text-transform: uppercase; color: var(--blue-dark); margin-bottom: 18px; }
+.solid-box li { font-size: 27px; color: var(--ink-soft); line-height: 1.4; margin: 0 0 11px 26px; }
+.solid-box li b { color: var(--blue-dark); }
+
+/* ================= CÓDIGO / DESTAQUES ================= */
+.codebox { margin-top: 26px; background: #f3f5f7; border: 1px solid #dfe4ea; border-radius: 12px; padding: 26px 32px; }
+.codebox code { font-family: 'JetBrains Mono', monospace; font-size: 27px; color: var(--ink); line-height: 1.5; display: block; }
+.codebox .c { color: var(--muted); }
+.callout { margin-top: 36px; border-left: 8px solid var(--blue); background: var(--panel); padding: 26px 34px;
+  font-size: 30px; line-height: 1.45; color: var(--ink-soft); }
+.callout b { color: var(--blue-dark); }
+.concl p { font-size: 30px; line-height: 1.55; color: var(--ink-soft); text-align: justify; margin-bottom: 26px; }
+
+/* ================= FECHAMENTO (modelo) ================= */
+.close-center { position: absolute; top: 150px; left: 0; right: 0; text-align: center; padding: 0 240px; }
+.close-kicker { font-size: 26px; color: var(--ink); }
+.close-big { font-size: 118px; font-weight: 700; color: #191919; margin-top: 44px; }
+.close-sub { font-size: 52px; font-weight: 600; color: #333; line-height: 1.25; margin-top: 38px; }
+.close-alunos { font-size: 34px; color: var(--muted); margin-top: 48px; }
+.close .logo-unirio-big { position: absolute; left: 100px; bottom: 54px; height: 185px; width: auto; }
+.close .logo-bsi-big { position: absolute; right: 100px; bottom: 54px; height: 185px; width: auto; }
+
+/* ================= CRONOMETRAGEM / PROGRESSO (fora do palco) ================= */
+.deck-progress { position: fixed; left: 0; bottom: 0; height: 5px; background: var(--blue); z-index: 1000; transition: width .5s var(--ease); }
+.deck-counter { position: fixed; right: 22px; bottom: 18px; z-index: 1000; font-family: 'JetBrains Mono', monospace;
+  font-size: 13px; color: #44586c; background: rgba(255,255,255,.85); border: 1px solid var(--line);
+  padding: 7px 14px; border-radius: 999px; }
+.edit-hotzone { position: fixed; top: 0; left: 0; width: 80px; height: 80px; z-index: 10000; cursor: pointer; }
+.edit-toggle { position: fixed; top: 18px; left: 18px; z-index: 10001; width: 48px; height: 48px; border-radius: 14px;
+  border: 1px solid var(--line); background: #fff; color: var(--ink); font-size: 22px; cursor: pointer;
+  opacity: 0; pointer-events: none; transition: opacity .3s ease; }
+.edit-toggle.show, .edit-toggle.active { opacity: 1; pointer-events: auto; }
+
+/* ================= IMPRESSÃO ================= */
+@media print {
+  .deck-progress, .deck-counter, .edit-hotzone, .edit-toggle { display: none !important; }
+  .reveal { opacity: 1 !important; transform: none !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage">
+
+<!-- ============ SLIDE 1 · CAPA (modelo) ============ -->
+<section class="slide active">
+  <div class="cover">
+    <div class="cover-center">
+      <div class="cover-title reveal d1">Projeto Urna: Sistema de<br>Simulação de Eleição<br>Eletrônica</div>
+      <div class="cover-sub reveal d2">O front-end em Ionic React — do cadastro à apuração</div>
+      <div class="cover-autores reveal d3">Alunos: Breno Freitas</div>
+      <div class="cover-alunos reveal d3">Desenvolvimento full-stack</div>
+    </div>
+    <img class="logo-unirio-big reveal d4" src="assets/logo-unirio.png" alt="UNIRIO">
+    <img class="logo-bsi-big reveal d4" src="assets/logo-bsi.png" alt="BSI">
+  </div>
+</section>
+
+<!-- ============ SLIDE 2 · SUMÁRIO (modelo) ============ -->
+<section class="slide">
+  
+<header class="shead">
+  <img class="logo-unirio" src="assets/logo-unirio.png" alt="UNIRIO">
+  <img class="logo-bsi" src="assets/logo-bsi.png" alt="BSI">
+  <span class="shead-txt">Fundamentos de Sistemas de Informação</span>
+</header>
+
+  <div class="content">
+    <h2 class="stitle reveal d1">Sumário</h2>
+    <div class="sum-row reveal d2"><div class="sum-num">03</div><div class="sum-lbl">O sistema</div></div>
+    <div class="sum-row reveal d2"><div class="sum-num">04</div><div class="sum-lbl">Perfis e funcionalidades</div></div>
+    <div class="sum-row reveal d3"><div class="sum-num">05</div><div class="sum-lbl">Fluxo da eleição</div></div>
+    <div class="sum-row reveal d3"><div class="sum-num">06</div><div class="sum-lbl">Arquitetura e integração com a API</div></div>
+    <div class="sum-row reveal d4"><div class="sum-num">08</div><div class="sum-lbl">A votação</div></div>
+    <div class="sum-row reveal d4"><div class="sum-num">10</div><div class="sum-lbl">Robustez, testes e entrega</div></div>
+    <div class="sum-row reveal d5"><div class="sum-num">13</div><div class="sum-lbl">Conclusão</div></div>
+  </div>
+  <div class="pageno">2/14</div>
+</section>
+
+<!-- ============ SLIDE 3 · O SISTEMA ============ -->
+<section class="slide">
+  
+<header class="shead">
+  <img class="logo-unirio" src="assets/logo-unirio.png" alt="UNIRIO">
+  <img class="logo-bsi" src="assets/logo-bsi.png" alt="BSI">
+  <span class="shead-txt">Fundamentos de Sistemas de Informação</span>
+</header>
+
+  <div class="content">
+    <div class="split">
+      <div class="side">
+        <h2 class="stitle reveal d1">O sistema</h2>
+        <ul class="bullets">
+          <li class="reveal d2">Aplicativo <b>Ionic React + Capacitor</b> para Android, consumindo a API Spring Boot;</li>
+          <li class="reveal d3"><b>17 telas</b> implementadas: login, cadastros, eleição, urna e apuração;</li>
+          <li class="reveal d4">Dados <b>100% reais</b> da API — nenhum dado mockado no front-end;</li>
+          <li class="reveal d5">Tela de <b>integrantes</b> e navegação protegida por perfil.</li>
+        </ul>
+      </div>
+      <img class="shot shot-tall reveal d3" src="assets/inicio.jpg" alt="Tela inicial do Chefe da Seção">
+    </div>
+  </div>
+  <div class="pageno">3/14</div>
+</section>
+
+<!-- ============ SLIDE 4 · PERFIS ============ -->
+<section class="slide">
+  
+<header class="shead">
+  <img class="logo-unirio" src="assets/logo-unirio.png" alt="UNIRIO">
+  <img class="logo-bsi" src="assets/logo-bsi.png" alt="BSI">
+  <span class="shead-txt">Fundamentos de Sistemas de Informação</span>
+</header>
+
+  <div class="content">
+    <h2 class="stitle reveal d1">Perfis e funcionalidades</h2>
+    <div class="perfis">
+      <div class="perfil reveal d2">
+        <h3>Chefe da Seção</h3>
+        <ul class="bullets">
+          <li>CRUD de eleitores (valida CPF e título);</li>
+          <li>Candidaturas por eleição, cargo e partido;</li>
+          <li>Consulta aos partidos do TSE;</li>
+          <li>Cria, abre e encerra eleições;</li>
+          <li>Acompanha a apuração.</li>
+        </ul>
+      </div>
+      <div class="perfil reveal d3">
+        <h3>Eleitor</h3>
+        <ul class="bullets">
+          <li>Vota uma vez por cargo, pela urna;</li>
+          <li>Recebe comprovante a cada cargo;</li>
+          <li>Acompanha a parcial (atualiza a cada 10 s);</li>
+          <li>Consulta o resultado final.</li>
+        </ul>
+      </div>
+      <div class="perfil reveal d4">
+        <h3>Candidato</h3>
+        <ul class="bullets">
+          <li>É um <b>ELEITOR</b> com candidatura;</li>
+          <li>Vota normalmente;</li>
+          <li>Apuração restrita ao próprio cargo — regra aplicada pelo servidor.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="pageno">4/14</div>
+</section>
+
+<!-- ============ SLIDE 5 · FLUXO ============ -->
+<section class="slide">
+  
+<header class="shead">
+  <img class="logo-unirio" src="assets/logo-unirio.png" alt="UNIRIO">
+  <img class="logo-bsi" src="assets/logo-bsi.png" alt="BSI">
+  <span class="shead-txt">Fundamentos de Sistemas de Informação</span>
+</header>
+
+  <div class="content">
+    <h2 class="stitle reveal d1">Fluxo da eleição</h2>
+    <ol class="passos">
+      <li class="reveal d2"><div class="pn">1</div><div><h4>Chefe cadastra</h4><p>Eleitores, candidatos e partidos.</p></div></li>
+      <li class="reveal d2"><div class="pn">2</div><div><h4>Cria a eleição</h4><p>Data, turno e horários de abertura e encerramento.</p></div></li>
+      <li class="reveal d3"><div class="pn">3</div><div><h4>Abre a votação</h4><p>O sistema exige ao menos dois candidatos por cargo.</p></div></li>
+      <li class="reveal d3"><div class="pn">4</div><div><h4>Eleitor vota</h4><p>Teclado numérico, em duas etapas: registro e confirmação.</p></div></li>
+      <li class="reveal d4"><div class="pn">5</div><div><h4>Apuração ao vivo</h4><p>A parcial se atualiza a cada 10 segundos.</p></div></li>
+      <li class="reveal d4"><div class="pn">6</div><div><h4>Resultado final</h4><p>Gravado no encerramento, com votos e percentuais por cargo.</p></div></li>
+    </ol>
+  </div>
+  <div class="pageno">5/14</div>
+</section>
+
+<!-- ============ SLIDE 6 · ARQUITETURA ============ -->
+<section class="slide">
+  
+<header class="shead">
+  <img class="logo-unirio" src="assets/logo-unirio.png" alt="UNIRIO">
+  <img class="logo-bsi" src="assets/logo-bsi.png" alt="BSI">
+  <span class="shead-txt">Fundamentos de Sistemas de Informação</span>
+</header>
+
+  <div class="content">
+    <h2 class="stitle reveal d1">Arquitetura e integração</h2>
+    <div class="stack">
+      <div class="layer reveal d2"><div class="lname">Páginas</div><div class="ldesc">17 telas por perfil — só apresentação</div></div>
+      <div class="arrowdn reveal d2">&#8595;</div>
+      <div class="layer reveal d3"><div class="lname">Hooks</div><div class="ldesc">TanStack Query — cache e atualização automática</div></div>
+      <div class="arrowdn reveal d3">&#8595;</div>
+      <div class="layer hot reveal d4"><div class="lname">Services</div><div class="ldesc">Axios + JWT — um cliente, sete domínios</div></div>
+      <div class="arrowdn reveal d4">&#8595;</div>
+      <div class="layer reveal d5"><div class="lname">API Spring Boot</div><div class="ldesc">A verdade mora no servidor</div></div>
+    </div>
+    <div class="solid-box reveal d4">
+      <h4>SOLID — uma branch por princípio</h4>
+      <ul>
+        <li><b>SRP</b> — autenticação isolada</li>
+        <li><b>OCP</b> — validações de cadastro</li>
+        <li><b>LSP</b> — mesma urna, por perfil</li>
+        <li><b>DIP</b> — telas → hooks → services</li>
+        <li><b>ISP</b> — rede e CORS separados</li>
+      </ul>
+    </div>
+  </div>
+  <div class="pageno">6/14</div>
+</section>
+
+<!-- ============ SLIDE 7 · AUTENTICAÇÃO ============ -->
+<section class="slide">
+  
+<header class="shead">
+  <img class="logo-unirio" src="assets/logo-unirio.png" alt="UNIRIO">
+  <img class="logo-bsi" src="assets/logo-bsi.png" alt="BSI">
+  <span class="shead-txt">Fundamentos de Sistemas de Informação</span>
+</header>
+
+  <div class="content">
+    <h2 class="stitle reveal d1">Autenticação e sessão</h2>
+    <ul class="bullets">
+      <li class="reveal d2">O token JWT fica no <b>armazenamento nativo do Capacitor</b> (Preferences) e a sessão é restaurada ao reabrir o app;</li>
+      <li class="reveal d3">Um <b>interceptor do Axios</b> injeta o cabeçalho Bearer em todas as chamadas;</li>
+      <li class="reveal d3">Se a API responde <b>401</b>, a sessão é limpa e o app volta ao login;</li>
+      <li class="reveal d4">A guarda <b>RotaProtegida</b> libera cada rota conforme o perfil do usuário.</li>
+    </ul>
+    <div class="callout reveal d5">Importante: a guarda de rota é experiência de uso — <b>a segurança real</b> (JWT e permissões) está no servidor.</div>
+  </div>
+  <div class="pageno">7/14</div>
+</section>
+
+<!-- ============ SLIDE 8 · DIVISOR: A VOTAÇÃO (modelo) ============ -->
+<section class="slide">
+  
+<header class="shead">
+  <img class="logo-unirio" src="assets/logo-unirio.png" alt="UNIRIO">
+  <img class="logo-bsi" src="assets/logo-bsi.png" alt="BSI">
+  <span class="shead-txt">Fundamentos de Sistemas de Informação</span>
+</header>
+
+  <div class="divider-wrap">
+    <div class="divider-title reveal d1">A votação</div>
+    <img class="shot shot-wide divider-img reveal d3" src="assets/votacao.jpg" alt="Urna eletrônica do Projeto Urna">
+  </div>
+  <div class="pageno">8/14</div>
+</section>
+
+<!-- ============ SLIDE 9 · VOTAÇÃO EM DUAS ETAPAS ============ -->
+<section class="slide">
+  
+<header class="shead">
+  <img class="logo-unirio" src="assets/logo-unirio.png" alt="UNIRIO">
+  <img class="logo-bsi" src="assets/logo-bsi.png" alt="BSI">
+  <span class="shead-txt">Fundamentos de Sistemas de Informação</span>
+</header>
+
+  <div class="content">
+    <div class="split">
+      <div class="side">
+        <h2 class="stitle reveal d1">Votação em duas etapas</h2>
+        <ol class="passos">
+          <li class="reveal d2"><div class="pn">1</div><div><h4>Registro</h4><p>O eleitor digita o número no teclado; a API devolve um resumo. Nada é gravado ainda.</p></div></li>
+          <li class="reveal d3"><div class="pn">2</div><div><h4>Conferência</h4><p>Candidato, partido e cargo são conferidos antes de confirmar.</p></div></li>
+          <li class="reveal d4"><div class="pn">3</div><div><h4>Confirmação</h4><p>Só aqui o voto é computado — e o app guarda o comprovante do cargo.</p></div></li>
+        </ol>
+        <div class="callout reveal d5">Se o eleitor já votou, o servidor responde <b>409</b>: o app avisa e segue para o próximo cargo.</div>
+      </div>
+      <img class="shot shot-tall reveal d3" src="assets/votar.jpg" alt="Escolha da eleição aberta para votar">
+    </div>
+  </div>
+  <div class="pageno">9/14</div>
+</section>
+
+<!-- ============ SLIDE 10 · O PROBLEMA REAL ============ -->
+<section class="slide">
+  
+<header class="shead">
+  <img class="logo-unirio" src="assets/logo-unirio.png" alt="UNIRIO">
+  <img class="logo-bsi" src="assets/logo-bsi.png" alt="BSI">
+  <span class="shead-txt">Fundamentos de Sistemas de Informação</span>
+</header>
+
+  <div class="content">
+    <h2 class="stitle reveal d1">Dois eleitores, um aparelho</h2>
+    <ul class="bullets">
+      <li class="reveal d2">O problema: o progresso da votação era guardado <b>apenas por eleição</b> — o segundo eleitor herdava o “já votou” do primeiro no mesmo celular;</li>
+      <li class="reveal d3">A correção: progresso e comprovantes separados por <b>eleição + eleitor</b>, com limpeza do formato antigo;</li>
+      <li class="reveal d4">A garantia continua no servidor: voto repetido retorna <b>409</b>, e o armazenamento local serve apenas para retomar o fluxo.</li>
+    </ul>
+    <div class="callout reveal d5">O teste end-to-end passou a votar com <b>dois eleitores no mesmo cargo</b> e conferir o total — a regressão virou teste permanente.</div>
+  </div>
+  <div class="pageno">10/14</div>
+</section>
+
+<!-- ============ SLIDE 11 · ERROS TRATADOS ============ -->
+<section class="slide">
+  
+<header class="shead">
+  <img class="logo-unirio" src="assets/logo-unirio.png" alt="UNIRIO">
+  <img class="logo-bsi" src="assets/logo-bsi.png" alt="BSI">
+  <span class="shead-txt">Fundamentos de Sistemas de Informação</span>
+</header>
+
+  <div class="content">
+    <div class="split">
+      <div class="side">
+        <h2 class="stitle reveal d1">Erros tratados</h2>
+        <ul class="bullets">
+          <li class="reveal d2"><b>401</b> — sessão expirada: limpa e volta ao login;</li>
+          <li class="reveal d2">Falha de rede ou API fora do ar: mensagem amigável e “tentar novamente”;</li>
+          <li class="reveal d3"><b>Eleição fechada</b>: a urna explica o status e bloqueia o fluxo;</li>
+          <li class="reveal d3"><b>409</b> — voto duplicado tratado como “já votou neste cargo”;</li>
+          <li class="reveal d4"><b>404</b> — estado de erro na tela, sem tela branca.</li>
+        </ul>
+        <p class="body-txt reveal d5" style="margin-top:20px;">Todos os formulários usam <b>React Hook Form + Zod</b>, com as mensagens do servidor exibidas no campo correspondente.</p>
+      </div>
+      <img class="shot shot-tall reveal d3" src="assets/apuracao.jpg" alt="Tela de apuração do Projeto Urna">
+    </div>
+  </div>
+  <div class="pageno">11/14</div>
+</section>
+
+<!-- ============ SLIDE 12 · TESTES E APK ============ -->
+<section class="slide">
+  
+<header class="shead">
+  <img class="logo-unirio" src="assets/logo-unirio.png" alt="UNIRIO">
+  <img class="logo-bsi" src="assets/logo-bsi.png" alt="BSI">
+  <span class="shead-txt">Fundamentos de Sistemas de Informação</span>
+</header>
+
+  <div class="content">
+    <h2 class="stitle reveal d1">Testes e entrega do APK</h2>
+    <ul class="bullets">
+      <li class="reveal d2">Unitários com <b>Vitest + Testing Library</b> (2/2) e end-to-end com <b>Playwright contra a API real</b> (3/3); build e lint aprovados;</li>
+      <li class="reveal d3">O E2E cobre o fluxo completo: o Chefe cria candidaturas, abre a votação, dois eleitores votam e a apuração confere o total;</li>
+      <li class="reveal d4">APK de debug assinado (versão 1.0.0) gerado em um único comando:</li>
+    </ul>
+    <div class="codebox reveal d4">
+      <code><span class="c"># build + sincronização + Gradle em um passo</span></code>
+      <code>./scripts/gerar-apk.ps1 -ApiUrl https://sua-api.exemplo.com</code>
+    </div>
+    <p class="body-txt reveal d5" style="margin-top:26px;">Limitação conhecida: a URL da API vai escrita no build; trocar de rede pede um novo APK — o próximo passo é publicar o back-end na nuvem (o repositório já tem Dockerfile).</p>
+  </div>
+  <div class="pageno">12/14</div>
+</section>
+
+<!-- ============ SLIDE 13 · CONCLUSÃO (modelo) ============ -->
+<section class="slide">
+  
+<header class="shead">
+  <img class="logo-unirio" src="assets/logo-unirio.png" alt="UNIRIO">
+  <img class="logo-bsi" src="assets/logo-bsi.png" alt="BSI">
+  <span class="shead-txt">Fundamentos de Sistemas de Informação</span>
+</header>
+
+  <div class="content concl">
+    <h2 class="stitle reveal d1">Conclusão</h2>
+    <p class="reveal d2">Foi entregue um aplicativo Ionic completo, integrado à API real, com funcionalidades distintas por perfil: o Chefe da Seção administra eleitores, candidatos e eleições; o eleitor vota pela urna em duas etapas; e a apuração acompanha a votação em tempo real, com o resultado final gravado no encerramento.</p>
+    <p class="reveal d3">Do ponto de vista técnico, o trabalho reforçou a separação entre apresentação, dados e sessão, o tratamento dos erros previstos no enunciado (401, rede, eleição fechada, voto duplicado e 404) e a regra de nunca confiar apenas no cliente quando a decisão é do servidor.</p>
+    <p class="reveal d4">Por fim, o APK 1.0.0, os prints reais das telas e a documentação de entrega permitem instalar, testar e demonstrar o sistema — e o fluxo end-to-end com dois eleitores garante que a correção mais importante do projeto não volte a acontecer.</p>
+  </div>
+  <div class="pageno">13/14</div>
+</section>
+
+<!-- ============ SLIDE 14 · DÚVIDAS? (modelo) ============ -->
+<section class="slide">
+  <div class="close">
+    <div class="close-center">
+      <div class="close-kicker reveal d1">Fundamentos de Sistemas de Informação</div>
+      <div class="close-big reveal d2">Dúvidas?</div>
+      <div class="close-sub reveal d3">Projeto Urna: Sistema de Simulação<br>de Eleição Eletrônica</div>
+      <div class="close-alunos reveal d4">Alunos: Breno Freitas</div>
+    </div>
+    <img class="logo-unirio-big reveal d5" src="assets/logo-unirio.png" alt="UNIRIO">
+    <img class="logo-bsi-big reveal d5" src="assets/logo-bsi.png" alt="BSI">
+  </div>
+</section>
+
+</main>
+</div>
+
+<div class="deck-progress" id="deckProgress" style="width:0%"></div>
+<div class="deck-counter" id="deckCounter">1 / 14</div>
+<div class="edit-hotzone" id="editHotzone"></div>
+<button class="edit-toggle" id="editToggle" title="Editar texto (E)">&#9998;</button>
+
+<script>
+/* ================= CONTROLADOR DA APRESENTAÇÃO ================= */
+class SlidePresentation {
+  constructor() {
+    this.slides = document.querySelectorAll('.slide');
+    this.currentSlide = 0;
+    this.stage = document.getElementById('deckStage');
+    this.progress = document.getElementById('deckProgress');
+    this.counter = document.getElementById('deckCounter');
+    this.setupStageScale();
+    this.setupKeyboardNav();
+    this.setupTouchNav();
+    this.setupWheelNav();
+    this.showSlide(0);
+  }
+  setupStageScale() {
+    const scale = () => {
+      const factor = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+      const x = (window.innerWidth - 1920 * factor) / 2;
+      const y = (window.innerHeight - 1080 * factor) / 2;
+      this.stage.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + factor + ')';
+    };
+    scale();
+    window.addEventListener('resize', scale);
+  }
+  setupKeyboardNav() {
+    document.addEventListener('keydown', (e) => {
+      if (e.target.getAttribute && e.target.getAttribute('contenteditable')) return;
+      if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); this.showSlide(this.currentSlide + 1); }
+      else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); this.showSlide(this.currentSlide - 1); }
+      else if (e.key === 'Home') this.showSlide(0);
+      else if (e.key === 'End') this.showSlide(this.slides.length - 1);
+    });
+  }
+  setupTouchNav() {
+    let startX = null;
+    document.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; }, { passive: true });
+    document.addEventListener('touchend', (e) => {
+      if (startX === null) return;
+      const dx = e.changedTouches[0].clientX - startX;
+      if (Math.abs(dx) > 60) this.showSlide(this.currentSlide + (dx < 0 ? 1 : -1));
+      startX = null;
+    }, { passive: true });
+  }
+  setupWheelNav() {
+    let locked = false;
+    document.addEventListener('wheel', (e) => {
+      if (locked || Math.abs(e.deltaY) < 24) return;
+      locked = true;
+      this.showSlide(this.currentSlide + (e.deltaY > 0 ? 1 : -1));
+      setTimeout(() => { locked = false; }, 750);
+    }, { passive: true });
+  }
+  showSlide(index) {
+    this.currentSlide = Math.max(0, Math.min(index, this.slides.length - 1));
+    this.slides.forEach((slide, i) => {
+      slide.classList.toggle('active', i === this.currentSlide);
+      slide.classList.toggle('visible', i === this.currentSlide);
+    });
+    this.progress.style.width = ((this.currentSlide + 1) / this.slides.length * 100) + '%';
+    this.counter.textContent = (this.currentSlide + 1) + ' / ' + this.slides.length;
+  }
+}
+const deck = new SlidePresentation();
+
+/* ================= EDIÇÃO INLINE DE TEXTO ================= */
+const editor = {
+  isActive: false,
+  toggle: document.getElementById('editToggle'),
+  hotzone: document.getElementById('editHotzone'),
+  hideTimeout: null,
+  toggleEditMode() {
+    this.isActive = !this.isActive;
+    this.toggle.classList.toggle('active', this.isActive);
+    document.querySelectorAll('.slide *').forEach((el) => {
+      if (el.children.length === 0 || ['H1','H2','H3','H4','P','LI','SPAN','DIV'].includes(el.tagName)) {
+        el.contentEditable = this.isActive ? 'true' : 'false';
+      }
+    });
+  },
+  init() {
+    this.toggle.addEventListener('click', () => this.toggleEditMode());
+    this.hotzone.addEventListener('mouseenter', () => {
+      clearTimeout(this.hideTimeout); this.toggle.classList.add('show');
+    });
+    this.hotzone.addEventListener('mouseleave', () => {
+      this.hideTimeout = setTimeout(() => { if (!this.isActive) this.toggle.classList.remove('show'); }, 400);
+    });
+    this.toggle.addEventListener('mouseenter', () => clearTimeout(this.hideTimeout));
+    this.toggle.addEventListener('mouseleave', () => {
+      this.hideTimeout = setTimeout(() => { if (!this.isActive) this.toggle.classList.remove('show'); }, 400);
+    });
+    document.addEventListener('keydown', (e) => {
+      const editing = e.target.getAttribute && e.target.getAttribute('contenteditable') === 'true';
+      if ((e.key === 'e' || e.key === 'E') && !editing) this.toggleEditMode();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        const blob = new Blob(['<!DOCTYPE html>\n' + document.documentElement.outerHTML], { type: 'text/html' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'projeto-urna-apresentacao-fsi.html';
+        a.click();
+        URL.revokeObjectURL(a.href);
+      }
+    });
+  }
+};
+editor.init();
+</script>
+</body>
+</html>

@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Projeto Urna — Defesa do Front-end</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* ================= TEMA (custom "Urna Digital") ================= */
+:root {
+  --stage-bg: #05080f;
+  --navy: #0b1020;
+  --navy-2: #101a30;
+  --line: #2b3d63;
+  --green: #37e08b;
+  --amber: #ffc857;
+  --text: #f2f5ff;
+  --muted: #a9b8d3;
+  --faint: #7186ab;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* ================= BASE FIJA 16:9 (viewport-base.css) ================= */
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   Include this ENTIRE file in every presentation.
+   Slides are authored at 1920×1080 and scaled as a whole.
+   =========================================== */
+
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 3. Fixed 16:9 design canvas.
+   JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+
+/* 4. Slides stack inside the fixed stage.
+   Content must be laid out at 1920×1080, not reflowed per device. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* 6. Presentation chrome stays outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .deck-controls {
+        display: none !important;
+    }
+}
+
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+
+/* ================= ANIMAÇÕES DE ENTRADA ================= */
+.reveal { opacity: 0; transform: translateY(36px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
+.slide.visible .reveal { opacity: 1; transform: translateY(0); }
+.d1 { transition-delay: .08s; } .d2 { transition-delay: .18s; } .d3 { transition-delay: .28s; }
+.d4 { transition-delay: .38s; } .d5 { transition-delay: .48s; } .d6 { transition-delay: .58s; }
+@keyframes floaty { from { transform: translateY(0); } to { transform: translateY(-14px); } }
+
+/* ================= ESTRUTURA GERAL DOS SLIDES ================= */
+.slide { font-family: 'Sora', sans-serif; color: var(--text);
+  background:
+    radial-gradient(1150px 720px at 85% 12%, #1c2b52 0%, transparent 60%),
+    radial-gradient(950px 650px at 6% 100%, #123a30 0%, transparent 55%),
+    linear-gradient(160deg, #0d1526 0%, #0b1020 55%, #070b16 100%);
+}
+.content { position: absolute; inset: 0; padding: 92px 120px; }
+.kicker { display: inline-block; font-size: 21px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase;
+  color: #0b1020; background: var(--green); padding: 11px 22px; border-radius: 999px; }
+.kicker.amber { background: var(--amber); }
+h2.title { font-size: 82px; font-weight: 800; line-height: 1.04; letter-spacing: -.015em; margin-top: 36px; max-width: 1350px; }
+h2.title em { font-style: normal; color: var(--green); }
+.lede { font-size: 35px; line-height: 1.35; color: var(--muted); margin-top: 26px; max-width: 1250px; font-weight: 400; }
+.pageno { position: absolute; right: 120px; bottom: 56px; font-family: 'JetBrains Mono', monospace;
+  font-size: 21px; color: var(--faint); letter-spacing: .12em; }
+.brand { position: absolute; left: 120px; bottom: 56px; font-family: 'JetBrains Mono', monospace;
+  font-size: 21px; color: var(--faint); letter-spacing: .12em; text-transform: uppercase; }
+
+/* ================= SLIDE: TÍTULO ================= */
+.hero-dots { position: absolute; right: 70px; top: 70px; width: 230px; height: 230px; opacity: .5;
+  background-image: radial-gradient(#8fb3ff 3px, transparent 4px); background-size: 34px 34px; }
+.hero-left { position: absolute; left: 120px; top: 165px; width: 1040px; }
+.hero-title { font-size: 188px; font-weight: 800; line-height: .96; letter-spacing: -.015em; margin-top: 42px; }
+.hero-title em { font-style: normal; color: var(--green); }
+.hero-sub { margin-top: 36px; font-size: 40px; line-height: 1.32; color: #c3cde3; max-width: 920px; }
+.hero-meta { margin-top: 40px; font-size: 25px; font-weight: 600; color: #8fa3c8; letter-spacing: .06em; }
+.hero-keys { position: absolute; left: 120px; bottom: 60px; display: flex; gap: 14px; }
+.hero-keys span { width: 74px; height: 74px; border-radius: 20px; border: 2px solid var(--line); display: flex;
+  align-items: center; justify-content: center; font-size: 30px; font-weight: 800; color: #9db4dd; background: #101a30; }
+.hero-keys span.ok { border-color: var(--green); color: var(--green); }
+
+/* ================= TELEFONE (moldura dos prints) ================= */
+.phone { width: 420px; height: 820px; border-radius: 52px; border: 3px solid #31456e; background: #0a0f1e;
+  padding: 16px; box-shadow: 0 40px 120px rgba(0,0,0,.6), 0 0 0 10px #0d1526; }
+.phone img { width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 40px; }
+.phone.float { animation: floaty 3.2s ease-in-out infinite alternate; }
+.phone-sm { width: 340px; height: 664px; }
+
+/* ================= COMPONENTES ================= */
+.stats { display: flex; gap: 28px; margin-top: 64px; }
+.stat { flex: 1; border: 2px solid var(--line); border-radius: 28px; padding: 40px 44px; background: rgba(16,26,48,.65); }
+.stat .num { font-size: 96px; font-weight: 800; color: var(--green); line-height: 1; }
+.stat .num.amber { color: var(--amber); }
+.stat .lbl { font-size: 27px; color: var(--muted); margin-top: 14px; line-height: 1.3; }
+
+.cards3 { display: flex; gap: 28px; margin-top: 58px; }
+.card { flex: 1; border: 2px solid var(--line); border-radius: 30px; padding: 44px 40px; background: rgba(16,26,48,.65); }
+.card .tag { font-size: 20px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--green); }
+.card h3 { font-size: 44px; font-weight: 800; margin: 16px 0 22px; line-height: 1.08; }
+.card ul { list-style: none; }
+.card li { font-size: 27px; color: var(--muted); line-height: 1.45; padding: 9px 0 9px 34px; position: relative; }
+.card li::before { content: ""; position: absolute; left: 0; top: 24px; width: 14px; height: 14px; border-radius: 4px; background: var(--green); }
+.note { margin-top: 40px; display: inline-block; font-size: 27px; font-weight: 600; color: var(--amber);
+  border: 2px dashed var(--amber); border-radius: 18px; padding: 18px 28px; }
+
+.timeline { display: flex; gap: 0; margin-top: 84px; }
+.tstep { flex: 1; padding: 0 18px; position: relative; }
+.tstep::before { content: ""; position: absolute; top: 37px; left: 0; right: 0; height: 3px; background: var(--line); }
+.tstep:first-child::before { left: 50%; } .tstep:last-child::before { right: 50%; }
+.tdot { width: 76px; height: 76px; margin: 0 auto; border-radius: 50%; border: 3px solid var(--green);
+  background: var(--navy-2); display: flex; align-items: center; justify-content: center;
+  font-size: 32px; font-weight: 800; color: var(--green); position: relative; z-index: 1; }
+.tstep h4 { font-size: 30px; font-weight: 700; text-align: center; margin-top: 26px; line-height: 1.18; }
+.tstep p { font-size: 24px; color: var(--muted); text-align: center; margin-top: 12px; line-height: 1.4; }
+
+.stack { margin-top: 42px; display: flex; flex-direction: column; gap: 12px; width: 980px; }
+.layer { border: 2px solid var(--line); border-radius: 24px; padding: 23px 34px; background: rgba(16,26,48,.7);
+  display: flex; align-items: baseline; gap: 28px; }
+.layer .lname { font-size: 31px; font-weight: 800; min-width: 320px; }
+.layer .ldesc { font-size: 25px; color: var(--muted); line-height: 1.3; }
+.layer.hot { border-color: var(--green); }
+.layer.hot .lname { color: var(--green); }
+.arrowdn { font-size: 24px; color: var(--green); padding-left: 52px; line-height: .5; }
+.solid-box { position: absolute; right: 120px; top: 300px; width: 560px; border: 2px solid var(--amber);
+  border-radius: 28px; padding: 38px 40px; background: rgba(26,21,8,.55); }
+.solid-box h4 { font-size: 24px; letter-spacing: .16em; text-transform: uppercase; color: var(--amber); margin-bottom: 20px; }
+.solid-box li { font-size: 26px; color: var(--text); line-height: 1.4; margin: 0 0 12px 26px; }
+.solid-box li b { color: var(--amber); }
+
+.keypad { width: 470px; border: 2px solid var(--line); border-radius: 32px; padding: 34px; background: rgba(16,26,48,.7);
+  box-shadow: 0 40px 100px rgba(0,0,0,.5); }
+.keypad .keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.keypad .k { height: 92px; border-radius: 22px; border: 2px solid #3a5ea8; display: flex; align-items: center;
+  justify-content: center; font-size: 38px; font-weight: 800; color: #cfe0ff; background: #0d1830; }
+.keypad .confirm { margin-top: 18px; height: 92px; border-radius: 22px; background: var(--green); color: #06251a;
+  display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 800; letter-spacing: .14em; }
+.steps-v { display: flex; flex-direction: column; gap: 22px; margin-top: 52px; width: 1020px; }
+.sstep { display: flex; gap: 26px; align-items: flex-start; border: 2px solid var(--line); border-radius: 24px;
+  padding: 28px 34px; background: rgba(16,26,48,.65); }
+.sstep .n { font-family: 'JetBrains Mono', monospace; font-size: 30px; font-weight: 600; color: var(--green);
+  border: 2px solid var(--green); border-radius: 16px; padding: 10px 18px; }
+.sstep h4 { font-size: 35px; font-weight: 800; }
+.sstep p { font-size: 26px; color: var(--muted); margin-top: 6px; line-height: 1.35; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 48px; max-width: 1500px; }
+.chip { font-size: 28px; font-weight: 600; border: 2px solid var(--line); border-radius: 999px; padding: 18px 32px;
+  background: rgba(16,26,48,.7); color: var(--text); }
+.chip b { color: var(--green); }
+.chip.amber b { color: var(--amber); }
+.bigline { font-size: 58px; font-weight: 800; line-height: 1.18; margin-top: 56px; max-width: 1400px; }
+.bigline em { font-style: normal; color: var(--green); }
+
+.term { margin-top: 54px; border: 2px solid var(--line); border-radius: 28px; background: #070c18; padding: 44px 48px; width: 1420px; }
+.term .t-head { display: flex; gap: 12px; margin-bottom: 26px; }
+.term .dot { width: 20px; height: 20px; border-radius: 50%; }
+.term code { font-family: 'JetBrains Mono', monospace; font-size: 33px; color: #d7e4ff; line-height: 1.5; display: block; }
+.term .g { color: var(--green); } .term .a { color: var(--amber); } .term .c { color: var(--faint); }
+.chain { display: flex; gap: 16px; align-items: center; margin-top: 40px; font-size: 27px; font-weight: 700; }
+.chain .c { border: 2px solid var(--green); color: var(--green); border-radius: 16px; padding: 14px 24px; }
+.chain .arr { color: var(--faint); font-size: 30px; }
+
+.split { display: flex; gap: 70px; align-items: center; }
+.split .side { flex: 1; }
+.footstrip { margin-top: 44px; font-size: 28px; color: var(--muted); line-height: 1.45; max-width: 1500px; }
+.footstrip b { color: var(--text); }
+
+/* ================= CRONOMETRAGEM / PROGRESSO (fora do palco) ================= */
+.deck-progress { position: fixed; left: 0; bottom: 0; height: 5px; background: var(--green); z-index: 1000; transition: width .5s var(--ease); }
+.deck-counter { position: fixed; right: 22px; bottom: 18px; z-index: 1000; font-family: 'JetBrains Mono', monospace;
+  font-size: 13px; color: #9db4dd; background: rgba(7,12,24,.75); border: 1px solid var(--line);
+  padding: 7px 14px; border-radius: 999px; }
+.edit-hotzone { position: fixed; top: 0; left: 0; width: 80px; height: 80px; z-index: 10000; cursor: pointer; }
+.edit-toggle { position: fixed; top: 18px; left: 18px; z-index: 10001; width: 48px; height: 48px; border-radius: 14px;
+  border: 1px solid var(--line); background: #101a30; color: #fff; font-size: 22px; cursor: pointer;
+  opacity: 0; pointer-events: none; transition: opacity .3s ease; }
+.edit-toggle.show, .edit-toggle.active { opacity: 1; pointer-events: auto; }
+
+/* ================= IMPRESSÃO ================= */
+@media print {
+  .deck-progress, .deck-counter, .edit-hotzone, .edit-toggle { display: none !important; }
+  .reveal { opacity: 1 !important; transform: none !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage">
+
+<!-- ============ SLIDE 1 · TÍTULO ============ -->
+<section class="slide active">
+  <div class="hero-dots"></div>
+  <div style="position:absolute; right:185px; top:118px;">
+    <div class="reveal d4"><div class="phone float"><img src="assets/votacao.jpg" alt="Tela de votação do Projeto Urna"></div></div>
+  </div>
+  <div class="hero-left">
+    <span class="kicker reveal d1">Defesa acadêmica · Front-end</span>
+    <div class="hero-title reveal d2">Projeto<br><em>Urna</em></div>
+    <div class="hero-sub reveal d3">Sistema de Simulação de Eleição Eletrônica: do cadastro do Chefe à apuração, direto no celular.</div>
+    <div class="hero-meta reveal d5">BRENO FREITAS · 08 DE DEZEMBRO DE 2026</div>
+  </div>
+  <div class="hero-keys reveal d5"><span>1</span><span>2</span><span>3</span><span>4</span><span class="ok">&#10003;</span></div>
+</section>
+
+<!-- ============ SLIDE 2 · O SISTEMA ============ -->
+<section class="slide">
+  <div class="content">
+    <span class="kicker reveal d1">01 · O sistema</span>
+    <h2 class="title reveal d2">Uma eleição completa, <em>no bolso.</em></h2>
+    <p class="lede reveal d3">Do cadastro à apuração, simulando o ritual da urna eletrônica — com dados reais da API, sem nada inventado no front-end.</p>
+    <div class="stats">
+      <div class="stat reveal d3"><div class="num">17</div><div class="lbl">telas implementadas (login, chefe, urna, apuração)</div></div>
+      <div class="stat reveal d4"><div class="num amber">3</div><div class="lbl">perfis com experiências diferentes</div></div>
+      <div class="stat reveal d5"><div class="num">0</div><div class="lbl">dados mockados — tudo vem do back-end</div></div>
+    </div>
+  </div>
+  <div class="brand">Projeto Urna</div><div class="pageno">02 / 12</div>
+</section>
+
+<!-- ============ SLIDE 3 · PERFIS ============ -->
+<section class="slide">
+  <div class="content">
+    <span class="kicker reveal d1">02 · Perfis</span>
+    <h2 class="title reveal d2">Três papéis, <em>uma experiência</em> sob medida.</h2>
+    <div class="cards3">
+      <div class="card reveal d3">
+        <div class="tag">Chefe da Seção</div><h3>Administra tudo</h3>
+        <ul>
+          <li>Eleitores, candidatos e partidos</li>
+          <li>Criar, abrir e encerrar eleições</li>
+          <li>Acompanhar a apuração</li>
+        </ul>
+      </div>
+      <div class="card reveal d4">
+        <div class="tag">Eleitor</div><h3>Vota e acompanha</h3>
+        <ul>
+          <li>Um voto por cargo, pela urna</li>
+          <li>Comprovante a cada cargo</li>
+          <li>Parcial ao vivo e resultado final</li>
+        </ul>
+      </div>
+      <div class="card reveal d5">
+        <div class="tag">Candidato</div><h3>Eleitor + candidatura</h3>
+        <ul>
+          <li>Vota normalmente</li>
+          <li>Apuração só do próprio cargo</li>
+          <li>Restrição aplicada pelo servidor</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note reveal d6">Candidato não é um perfil no back-end: é um ELEITOR com candidatura.</div>
+  </div>
+  <div class="brand">Projeto Urna</div><div class="pageno">03 / 12</div>
+</section>
+
+<!-- ============ SLIDE 4 · FLUXO ============ -->
+<section class="slide">
+  <div class="content">
+    <span class="kicker reveal d1">03 · Fluxo</span>
+    <h2 class="title reveal d2">O caminho de <em>uma eleição</em></h2>
+    <div class="timeline">
+      <div class="tstep reveal d2"><div class="tdot">1</div><h4>Chefe cadastra</h4><p>Eleitores, candidatos e partidos</p></div>
+      <div class="tstep reveal d3"><div class="tdot">2</div><h4>Cria a eleição</h4><p>Data, turno e horários</p></div>
+      <div class="tstep reveal d4"><div class="tdot">3</div><h4>Abre a votação</h4><p>Exige ≥ 2 por cargo</p></div>
+      <div class="tstep reveal d5"><div class="tdot">4</div><h4>Eleitor vota</h4><p>Urna em duas etapas</p></div>
+      <div class="tstep reveal d6"><div class="tdot">5</div><h4>Apuração ao vivo</h4><p>Atualiza a cada 10 s</p></div>
+      <div class="tstep reveal d6"><div class="tdot">&#10003;</div><h4>Resultado final</h4><p>Gravado no encerramento</p></div>
+    </div>
+    <p class="footstrip reveal d6">Cada etapa fala com a API real — o app é a <b>mesma base</b> para navegador e Android (Capacitor).</p>
+  </div>
+  <div class="brand">Projeto Urna</div><div class="pageno">04 / 12</div>
+</section>
+
+<!-- ============ SLIDE 5 · ARQUITETURA ============ -->
+<section class="slide">
+  <div class="content">
+    <span class="kicker reveal d1">04 · Arquitetura</span>
+    <h2 class="title reveal d2" style="max-width:1150px;">Camadas claras, <em>responsabilidades separadas.</em></h2>
+    <div class="stack">
+      <div class="layer reveal d2"><div class="lname">Páginas</div><div class="ldesc">17 telas por perfil</div></div>
+      <div class="arrowdn reveal d2">&#8595;</div>
+      <div class="layer reveal d3"><div class="lname">Hooks</div><div class="ldesc">TanStack Query — cache e polling</div></div>
+      <div class="arrowdn reveal d3">&#8595;</div>
+      <div class="layer hot reveal d4"><div class="lname">Services</div><div class="ldesc">Axios + JWT · sete domínios</div></div>
+      <div class="arrowdn reveal d4">&#8595;</div>
+      <div class="layer reveal d5"><div class="lname">API Spring Boot</div><div class="ldesc">A verdade mora no servidor</div></div>
+    </div>
+    <div class="solid-box reveal d5">
+      <h4>SOLID, uma branch por princípio</h4>
+      <ul>
+        <li><b>SRP</b> — autenticação isolada</li>
+        <li><b>OCP</b> — validações de cadastro</li>
+        <li><b>LSP</b> — mesma urna, por perfil</li>
+        <li><b>DIP</b> — telas → hooks → services</li>
+        <li><b>ISP</b> — rede/CORS à parte</li>
+      </ul>
+    </div>
+  </div>
+  <div class="brand">Projeto Urna</div><div class="pageno">05 / 12</div>
+</section>
+
+<!-- ============ SLIDE 6 · SESSÃO ============ -->
+<section class="slide">
+  <div class="content">
+    <span class="kicker amber reveal d1">05 · Autenticação</span>
+    <h2 class="title reveal d2">Login que persiste.<br>Token que <em>se renova sozinho.</em></h2>
+    <div class="cards3">
+      <div class="card reveal d3">
+        <div class="tag">Preferences</div><h3>Guarda nativa</h3>
+        <ul><li>JWT no armazenamento do Capacitor</li><li>Sessão restaurada ao reabrir</li></ul>
+      </div>
+      <div class="card reveal d4">
+        <div class="tag">Interceptor</div><h3>Bearer automático</h3>
+        <ul><li>Token em toda chamada</li><li>401 → logout e volta ao login</li></ul>
+      </div>
+      <div class="card reveal d5">
+        <div class="tag">RotaProtegida</div><h3>Perfil na rota certa</h3>
+        <ul><li>Chefe: cadastros e eleições</li><li>Eleitor: votar e apurar</li></ul>
+      </div>
+    </div>
+    <div class="bigline reveal d6">A guarda de rota é experiência. <em>A regra é do servidor.</em></div>
+  </div>
+  <div class="brand">Projeto Urna</div><div class="pageno">06 / 12</div>
+</section>
+
+<!-- ============ SLIDE 7 · VOTAÇÃO ============ -->
+<section class="slide">
+  <div class="content">
+    <div class="split">
+      <div class="side">
+        <span class="kicker reveal d1">06 · A urna</span>
+        <h2 class="title reveal d2">Votar é um ritual em <em>duas etapas.</em></h2>
+        <div class="steps-v">
+          <div class="sstep reveal d3"><div class="n">01</div><div><h4>Registro</h4><p>Digita o número — a API só devolve o resumo. Nada é gravado.</p></div></div>
+          <div class="sstep reveal d4"><div class="n">02</div><div><h4>Conferência</h4><p>Confere nome, partido e cargo. Confirma ou corrige.</p></div></div>
+          <div class="sstep reveal d5"><div class="n">03</div><div><h4>Confirmação</h4><p>Só aqui o voto é computado — e vira comprovante.</p></div></div>
+        </div>
+      </div>
+      <div class="reveal d4">
+        <div class="keypad">
+          <div class="keys">
+            <div class="k">1</div><div class="k">2</div><div class="k">3</div>
+            <div class="k">4</div><div class="k">5</div><div class="k">6</div>
+            <div class="k">7</div><div class="k">8</div><div class="k">9</div>
+            <div class="k">0</div><div class="k" style="border-color:var(--line); color:var(--faint);">&#9003;</div><div class="k" style="border-color:var(--line); color:var(--amber);">&#8635;</div>
+          </div>
+          <div class="confirm">CONFIRMA</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="brand">Projeto Urna</div><div class="pageno">07 / 12</div>
+</section>
+
+<!-- ============ SLIDE 8 · O BUG ============ -->
+<section class="slide">
+  <div class="content">
+    <span class="kicker amber reveal d1">07 · O problema real</span>
+    <h2 class="title reveal d2">Dois eleitores. Um aparelho.<br><em>Nenhum voto perdido.</em></h2>
+    <p class="lede reveal d3">O progresso da votação era guardado só por eleição — o segundo eleitor herdava o “já votou” do primeiro. Corrigimos guardando por <b style="color:var(--text)">eleição + eleitor</b>.</p>
+    <div class="chips">
+      <span class="chip reveal d4"><b>409</b> do back-end = fonte da verdade</span>
+      <span class="chip reveal d5">Progresso local <b>por eleitor</b></span>
+      <span class="chip amber reveal d6">E2E vota com <b>2 eleitores</b> no mesmo cargo</span>
+    </div>
+    <div class="bigline reveal d6">O armazenamento local só retoma o fluxo. <em>Quem garante o voto único é o servidor.</em></div>
+  </div>
+  <div class="brand">Projeto Urna</div><div class="pageno">08 / 12</div>
+</section>
+
+<!-- ============ SLIDE 9 · ERROS ============ -->
+<section class="slide">
+  <div class="content">
+    <div class="split">
+      <div class="side">
+        <span class="kicker reveal d1">08 · Robustez</span>
+        <h2 class="title reveal d2">Quando falha, <em>a tela explica.</em></h2>
+        <div class="chips" style="margin-top:44px;">
+          <span class="chip reveal d3"><b>401</b> · sessão expirada → login</span>
+          <span class="chip reveal d3">Rede · “tentar novamente”</span>
+          <span class="chip reveal d4">Eleição fechada · fluxo bloqueado</span>
+          <span class="chip reveal d4"><b>409</b> · “já votou neste cargo”</span>
+          <span class="chip reveal d5"><b>404</b> · estado de erro, sem tela branca</span>
+        </div>
+        <p class="footstrip reveal d6">Formulários com <b>React Hook Form + Zod</b> e mensagens da API no campo. Apuração parcial atualiza a cada <b>10 segundos</b>.</p>
+      </div>
+      <div class="reveal d4"><div class="phone phone-sm"><img src="assets/apuracao.jpg" alt="Tela de apuração do Projeto Urna"></div></div>
+    </div>
+  </div>
+  <div class="brand">Projeto Urna</div><div class="pageno">09 / 12</div>
+</section>
+
+<!-- ============ SLIDE 10 · TESTES ============ -->
+<section class="slide">
+  <div class="content">
+    <span class="kicker reveal d1">09 · Qualidade</span>
+    <h2 class="title reveal d2">Testado contra o sistema <em>de verdade.</em></h2>
+    <div class="stats">
+      <div class="stat reveal d3"><div class="num">2/2</div><div class="lbl">testes unitários — Vitest + Testing Library</div></div>
+      <div class="stat reveal d4"><div class="num amber">3/3</div><div class="lbl">end-to-end — Playwright contra a API real</div></div>
+      <div class="stat reveal d5"><div class="num">OK</div><div class="lbl">build de produção · lint · tipos</div></div>
+    </div>
+    <p class="footstrip reveal d6">O E2E cobre o fluxo inteiro: <b>Chefe cadastra e abre → dois eleitores votam → apuração confere o total</b>. Foi ele quem pegou o bug do slide anterior.</p>
+  </div>
+  <div class="brand">Projeto Urna</div><div class="pageno">10 / 12</div>
+</section>
+
+<!-- ============ SLIDE 11 · APK ============ -->
+<section class="slide">
+  <div class="content">
+    <span class="kicker reveal d1">10 · Entrega</span>
+    <h2 class="title reveal d2">Do código ao celular <em>em um comando.</em></h2>
+    <div class="term reveal d3">
+      <div class="t-head"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span></div>
+      <code><span class="c"># gera o APK apontando para a API escolhida</span></code>
+      <code><span class="g">./scripts/gerar-apk.ps1</span> -ApiUrl <span class="a">https://sua-api.exemplo.com</span></code>
+    </div>
+    <div class="chain reveal d4">
+      <span class="c">npm build</span><span class="arr">&#8594;</span>
+      <span class="c">cap sync</span><span class="arr">&#8594;</span>
+      <span class="c">gradle</span><span class="arr">&#8594;</span>
+      <span class="c">APK 1.0.0</span>
+    </div>
+    <p class="footstrip reveal d5">APK de debug assinado no GitHub e no Drive · 8 prints reais · <b>limitação honesta:</b> a URL vai no build; próximo passo é a nuvem (o back-end já tem Dockerfile).</p>
+  </div>
+  <div class="brand">Projeto Urna</div><div class="pageno">11 / 12</div>
+</section>
+
+<!-- ============ SLIDE 12 · ENCERRAMENTO ============ -->
+<section class="slide">
+  <div class="hero-dots"></div>
+  <div style="position:absolute; right:185px; top:150px;">
+    <div class="reveal d4"><div class="phone float"><img src="assets/inicio.jpg" alt="Tela inicial do Chefe da Seção no Projeto Urna"></div></div>
+  </div>
+  <div class="hero-left">
+    <span class="kicker reveal d1">Encerramento</span>
+    <div class="hero-title reveal d2">Obrigado!</div>
+    <div class="hero-sub reveal d3">Perguntas? Posso demonstrar a votação ao vivo — é só pedir.</div>
+    <div class="hero-meta reveal d5">DEMO · CHEFE · SENHA · ADMIN123</div>
+    <div class="hero-meta reveal d5" style="margin-top:14px; letter-spacing:.02em; text-transform:none; font-family:'JetBrains Mono',monospace; font-size:22px;">github.com/breno-freitas/projeto-urna-frontend</div>
+  </div>
+  <div class="hero-keys reveal d5"><span>1</span><span>2</span><span>3</span><span>4</span><span class="ok">&#10003;</span></div>
+</section>
+
+</main>
+</div>
+
+<div class="deck-progress" id="deckProgress" style="width:0%"></div>
+<div class="deck-counter" id="deckCounter">1 / 12</div>
+<div class="edit-hotzone" id="editHotzone"></div>
+<button class="edit-toggle" id="editToggle" title="Editar texto (E)">&#9998;</button>
+
+<script>
+/* ================= CONTROLADOR DA APRESENTAÇÃO ================= */
+class SlidePresentation {
+  constructor() {
+    this.slides = document.querySelectorAll('.slide');
+    this.currentSlide = 0;
+    this.stage = document.getElementById('deckStage');
+    this.progress = document.getElementById('deckProgress');
+    this.counter = document.getElementById('deckCounter');
+    this.setupStageScale();
+    this.setupKeyboardNav();
+    this.setupTouchNav();
+    this.setupWheelNav();
+    this.showSlide(0);
+  }
+
+  setupStageScale() {
+    const scale = () => {
+      const factor = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+      const x = (window.innerWidth - 1920 * factor) / 2;
+      const y = (window.innerHeight - 1080 * factor) / 2;
+      this.stage.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + factor + ')';
+    };
+    scale();
+    window.addEventListener('resize', scale);
+  }
+
+  setupKeyboardNav() {
+    document.addEventListener('keydown', (e) => {
+      if (e.target.getAttribute && e.target.getAttribute('contenteditable')) return;
+      if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); this.showSlide(this.currentSlide + 1); }
+      else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); this.showSlide(this.currentSlide - 1); }
+      else if (e.key === 'Home') this.showSlide(0);
+      else if (e.key === 'End') this.showSlide(this.slides.length - 1);
+    });
+  }
+
+  setupTouchNav() {
+    let startX = null;
+    document.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; }, { passive: true });
+    document.addEventListener('touchend', (e) => {
+      if (startX === null) return;
+      const dx = e.changedTouches[0].clientX - startX;
+      if (Math.abs(dx) > 60) this.showSlide(this.currentSlide + (dx < 0 ? 1 : -1));
+      startX = null;
+    }, { passive: true });
+  }
+
+  setupWheelNav() {
+    let locked = false;
+    document.addEventListener('wheel', (e) => {
+      if (locked || Math.abs(e.deltaY) < 24) return;
+      locked = true;
+      this.showSlide(this.currentSlide + (e.deltaY > 0 ? 1 : -1));
+      setTimeout(() => { locked = false; }, 750);
+    }, { passive: true });
+  }
+
+  showSlide(index) {
+    this.currentSlide = Math.max(0, Math.min(index, this.slides.length - 1));
+    this.slides.forEach((slide, i) => {
+      slide.classList.toggle('active', i === this.currentSlide);
+      slide.classList.toggle('visible', i === this.currentSlide);
+    });
+    this.progress.style.width = ((this.currentSlide + 1) / this.slides.length * 100) + '%';
+    this.counter.textContent = (this.currentSlide + 1) + ' / ' + this.slides.length;
+  }
+}
+const deck = new SlidePresentation();
+
+/* ================= EDIÇÃO INLINE DE TEXTO =================
+   Passe o mouse no canto superior esquerdo (ou pressione E):
+   o botão lápis aparece. Clique para editar qualquer texto;
+   Ctrl+S salva a cópia editada como arquivo HTML.        */
+const editor = {
+  isActive: false,
+  toggle: document.getElementById('editToggle'),
+  hotzone: document.getElementById('editHotzone'),
+  hideTimeout: null,
+  toggleEditMode() {
+    this.isActive = !this.isActive;
+    this.toggle.classList.toggle('active', this.isActive);
+    document.querySelectorAll('.slide *').forEach((el) => {
+      if (el.children.length === 0 || ['H1','H2','H3','H4','P','LI','SPAN','DIV'].includes(el.tagName)) {
+        el.contentEditable = this.isActive ? 'true' : 'false';
+      }
+    });
+    try { localStorage.setItem('urna-deck-editing', this.isActive ? '1' : '0'); } catch (e) {}
+  },
+  init() {
+    this.toggle.addEventListener('click', () => this.toggleEditMode());
+    this.hotzone.addEventListener('mouseenter', () => {
+      clearTimeout(this.hideTimeout); this.toggle.classList.add('show');
+    });
+    this.hotzone.addEventListener('mouseleave', () => {
+      this.hideTimeout = setTimeout(() => { if (!this.isActive) this.toggle.classList.remove('show'); }, 400);
+    });
+    this.toggle.addEventListener('mouseenter', () => clearTimeout(this.hideTimeout));
+    this.toggle.addEventListener('mouseleave', () => {
+      this.hideTimeout = setTimeout(() => { if (!this.isActive) this.toggle.classList.remove('show'); }, 400);
+    });
+    document.addEventListener('keydown', (e) => {
+      const editing = e.target.getAttribute && e.target.getAttribute('contenteditable') === 'true';
+      if ((e.key === 'e' || e.key === 'E') && !editing) this.toggleEditMode();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        const blob = new Blob(['<!DOCTYPE html>\n' + document.documentElement.outerHTML], { type: 'text/html' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'projeto-urna-apresentacao.html';
+        a.click();
+        URL.revokeObjectURL(a.href);
+      }
+    });
+  }
+};
+editor.init();
+</script>
+</body>
+</html>
