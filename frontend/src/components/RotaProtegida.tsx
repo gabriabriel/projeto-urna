@@ -1,6 +1,7 @@
 import { Navigate } from 'react-router-dom';
 
 import { useAuth } from '../hooks/useAuth';
+import { useTelaAtiva } from '../hooks/useTelaAtiva';
 
 import TelaCarregando from './TelaCarregando';
 
@@ -16,17 +17,20 @@ interface RotaProtegidaProps {
  */
 const RotaProtegida: React.FC<RotaProtegidaProps> = ({ children, perfis }) => {
   const { status, usuario } = useAuth();
+  const telaAtiva = useTelaAtiva();
 
   if (status === 'inicializando') {
     return <TelaCarregando mensagem="Restaurando sessão…" />;
   }
 
-  if (status !== 'autenticado' || !usuario) {
-    return <Navigate to="/login" replace />;
-  }
+  const semAcesso = status !== 'autenticado' || !usuario || (perfis && !perfis.includes(usuario.perfil));
 
-  if (perfis && !perfis.includes(usuario.perfil)) {
-    return <Navigate to="/inicio" replace />;
+  if (semAcesso) {
+    // Escondida na pilha do Ionic: não redireciona, senão sequestra a navegação atual.
+    if (!telaAtiva) {
+      return null;
+    }
+    return <Navigate to={status !== 'autenticado' || !usuario ? '/login' : '/inicio'} replace />;
   }
 
   return <>{children}</>;

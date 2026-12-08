@@ -6,6 +6,7 @@ import RotaProtegida from './components/RotaProtegida';
 import SessaoProvider from './components/SessaoProvider';
 import TelaCarregando from './components/TelaCarregando';
 import { useAuth } from './hooks/useAuth';
+import { useTelaAtiva } from './hooks/useTelaAtiva';
 import ApuracaoDetalhePage from './pages/ApuracaoDetalhePage';
 import ApuracaoPage from './pages/ApuracaoPage';
 import CandidatoFormPage from './pages/CandidatoFormPage';
@@ -56,6 +57,12 @@ setupIonicReact();
 /** Redireciona "/" conforme o estado da sessão. */
 const RedirecionarRaiz: React.FC = () => {
   const { status } = useAuth();
+  const telaAtiva = useTelaAtiva();
+
+  // Escondida na pilha do Ionic: não renderiza nem redireciona (veja useTelaAtiva).
+  if (!telaAtiva) {
+    return null;
+  }
 
   if (status === 'inicializando') {
     return <TelaCarregando mensagem="Restaurando sessão…" />;

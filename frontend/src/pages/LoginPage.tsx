@@ -8,6 +8,7 @@ import { z } from 'zod';
 
 import AppFooter from '../components/AppFooter';
 import { useAuth } from '../hooks/useAuth';
+import { useTelaAtiva } from '../hooks/useTelaAtiva';
 import { apiErrorMessage } from '../services/api';
 import './LoginPage.css';
 
@@ -21,6 +22,7 @@ type FormularioLogin = z.infer<typeof esquema>;
 const LoginPage: React.FC = () => {
   const navigate = useNavigate();
   const { entrar, status } = useAuth();
+  const telaAtiva = useTelaAtiva();
   const [erroGeral, setErroGeral] = useState<string | null>(null);
 
   const {
@@ -33,8 +35,8 @@ const LoginPage: React.FC = () => {
     mode: 'onBlur',
   });
 
-  // Quem já está logado não vê a tela de login.
-  if (status === 'autenticado') {
+  // Quem já está logado não vê a tela de login (só redireciona se ela estiver visível).
+  if (status === 'autenticado' && telaAtiva) {
     return <Navigate to="/inicio" replace />;
   }
 
