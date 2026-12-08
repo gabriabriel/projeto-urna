@@ -120,7 +120,8 @@ cd android
 ./gradlew assembleDebug
 ```
 
-O APK fica em `android/app/build/outputs/apk/debug/app-debug.apk`.
+O APK fica em `android/app/build/outputs/apk/debug/app-debug.apk` e a cópia pronta para
+download está versionada no repositório em **`apk/projeto-urna-debug.apk`**.
 
 O APK já gerado neste repositório aponta para `http://192.168.1.37:8083` (Wi-Fi local).
 Para o celular acessar a API, a porta 8083 precisa estar liberada no firewall do Windows

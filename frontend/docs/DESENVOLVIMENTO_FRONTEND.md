@@ -338,4 +338,5 @@ implementados como `CampoTexto`, `EstadoVazio`, `ApuracaoDetalhePage` etc.
 
 `android/app/build/outputs/apk/debug/app-debug.apk` gerado com
 `VITE_API_URL=http://192.168.1.37:8083` (Wi-Fi local, perfil `dev` do back-end na 8083).
+A cópia pronta para download fica em `apk/projeto-urna-debug.apk` (versionada no repositório).
 Para regenerar com outro endereço, veja a seção **Android (APK)** do README.
