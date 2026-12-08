@@ -25,7 +25,7 @@ async function prepararEleitores(request: APIRequestContext): Promise<{ eleitore
 
   const criados: EleitorCriado[] = [];
 
-  for (const indice of [1, 2, 3]) {
+  for (const indice of [1, 2, 3, 4]) {
     const nome = `E2E Eleitor ${indice} ${SUFIXO}`;
     const resposta = await request.post(`${API}/eleitores`, {
       headers: { Authorization: `Bearer ${token}` },
@@ -80,6 +80,31 @@ async function criarCandidato(
 
   await page.getByRole('button', { name: 'Salvar' }).click();
   await expect(page).toHaveURL(/\/candidatos$/);
+}
+
+/** Vai do início até a tela de votos registrados votando no número informado. */
+async function votar(page: Page, eleicaoId: number, numero: number): Promise<void> {
+  await page
+    .getByRole('heading', { name: 'Votar' })
+    .or(page.getByText('Votar', { exact: true }))
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/votar$/);
+
+  await page.getByRole('button', { name: 'Votar', exact: true }).first().click();
+  await expect(page).toHaveURL(new RegExp(`/votacao/${eleicaoId}$`));
+
+  // Teclado numérico: digita o número do candidato.
+  for (const digito of String(numero)) {
+    await page.getByRole('button', { name: digito, exact: true }).first().click();
+  }
+
+  await page.getByRole('button', { name: 'Confirma', exact: true }).click();
+  await expect(page.getByText('Confirme seu voto')).toBeVisible();
+  await page.getByRole('button', { name: 'Confirma', exact: true }).click();
+
+  await expect(page.getByRole('heading', { name: 'Voto confirmado' })).toBeVisible();
+  await page.getByRole('button', { name: 'Concluir' }).click();
 }
 
 test('chefe cadastra candidaturas, abre a votação e o eleitor vota', async ({ page, request }) => {
@@ -139,29 +164,20 @@ test('chefe cadastra candidaturas, abre a votação e o eleitor vota', async ({ 
   await page.getByRole('button', { name: 'Sair' }).click();
   await expect(page).toHaveURL(/\/login$/);
 
+  // ---------------------------------------------------------------- Eleitor 1
   await entrar(page, eleitores[2].login, SENHA);
-  await page
-    .getByRole('heading', { name: 'Votar' })
-    .or(page.getByText('Votar', { exact: true }))
-    .first()
-    .click();
-  await expect(page).toHaveURL(/\/votar$/);
+  await votar(page, eleicao.id, partido1.numero * 100 + 1);
+  await expect(page.getByRole('heading', { name: 'Votos registrados' })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Votar', exact: true }).first().click();
-  await expect(page).toHaveURL(new RegExp(`/votacao/${eleicao.id}$`));
+  // Sai e entra com OUTRO eleitor no mesmo navegador: o progresso de um não pode
+  // vazar para o outro (regressão do "você já votou" ao trocar de eleitor).
+  await page.goto('/inicio');
+  await page.getByRole('button', { name: 'Sair' }).click();
+  await expect(page).toHaveURL(/\/login$/);
 
-  // Teclado numérico: digita o número do primeiro candidato.
-  const numeroCandidato1 = String(partido1.numero * 100 + 1);
-  for (const digito of numeroCandidato1) {
-    await page.getByRole('button', { name: digito, exact: true }).first().click();
-  }
-
-  await page.getByRole('button', { name: 'Confirma', exact: true }).click();
-  await expect(page.getByText('Confirme seu voto')).toBeVisible();
-  await page.getByRole('button', { name: 'Confirma', exact: true }).click();
-
-  await expect(page.getByRole('heading', { name: 'Voto confirmado' })).toBeVisible();
-  await page.getByRole('button', { name: 'Concluir' }).click();
+  // ---------------------------------------------------------------- Eleitor 2
+  await entrar(page, eleitores[3].login, SENHA);
+  await votar(page, eleicao.id, partido1.numero * 100 + 1);
   await expect(page.getByRole('heading', { name: 'Votos registrados' })).toBeVisible();
 
   // ---------------------------------------------------------------- Apuração
@@ -169,4 +185,6 @@ test('chefe cadastra candidaturas, abre a votação e o eleitor vota', async ({ 
   await expect(page).toHaveURL(new RegExp(`/apuracao/${eleicao.id}$`));
   await expect(page.getByText(eleitores[0].nome).first()).toBeVisible();
   await expect(page.getByText('Total de votos')).toBeVisible();
+  // Dois eleitores diferentes votaram no mesmo cargo: o total precisa ser 2.
+  await expect(page.locator('.valor').first()).toHaveText('2');
 });

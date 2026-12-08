@@ -4,6 +4,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 
 import AppFooter from '../components/AppFooter';
 import AppHeader from '../components/AppHeader';
+import { useAuth } from '../hooks/useAuth';
 import { useEleicao } from '../hooks/useEleicoes';
 import { formatarData, formatarDataHora, turnoLabel } from '../lib/formato';
 import { lerComprovantes } from '../lib/votacaoLocal';
@@ -14,7 +15,9 @@ const VotoConfirmadoPage: React.FC = () => {
   const { eleicaoId: eleicaoIdParam } = useParams<{ eleicaoId: string }>();
   const eleicaoId = Number(eleicaoIdParam);
   const eleicao = useEleicao(eleicaoId);
-  const comprovantes = lerComprovantes(eleicaoId);
+  const { usuario } = useAuth();
+  // Comprovantes são por eleitor: no mesmo aparelho cada um vê apenas os seus.
+  const comprovantes = lerComprovantes(eleicaoId, usuario?.id ?? 0);
 
   return (
     <IonPage>

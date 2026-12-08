@@ -25,10 +25,16 @@ import AppHeader from '../components/AppHeader';
 import EstadoErro from '../components/EstadoErro';
 import EstadoVazio from '../components/EstadoVazio';
 import StatusEleicaoBadge from '../components/StatusEleicaoBadge';
+import { useAuth } from '../hooks/useAuth';
 import { useEleicao, useSituacaoEleicao } from '../hooks/useEleicoes';
 import { useCandidatosVotaveis, useConfirmarVoto, useRegistrarVoto } from '../hooks/useVotacao';
 import { formatarData, formatarDataHora, formatarHora, turnoLabel } from '../lib/formato';
-import { adicionarComprovante, lerCargosConcluidos, marcarCargoConcluido } from '../lib/votacaoLocal';
+import {
+  adicionarComprovante,
+  lerCargosConcluidos,
+  limparProgressoLegado,
+  marcarCargoConcluido,
+} from '../lib/votacaoLocal';
 import { apiErrorMessage, isApiError } from '../services/api';
 import {
   CARGOS,
@@ -50,8 +56,13 @@ const VotacaoPage: React.FC = () => {
   const situacao = useSituacaoEleicao(eleicaoId);
   const registrar = useRegistrarVoto();
   const confirmar = useConfirmarVoto();
+  const { usuario } = useAuth();
+  const usuarioId = usuario?.id ?? 0;
 
-  const [concluidos, setConcluidos] = useState<Cargo[]>(() => lerCargosConcluidos(eleicaoId));
+  // O progresso é por eleitor: vários eleitores podem usar o mesmo aparelho e o
+  // sessionStorage guarda os dados separados por `usuarioId`. O back-end continua
+  // sendo a fonte da verdade e responde 409 para voto repetido.
+  const [concluidos, setConcluidos] = useState<Cargo[]>(() => lerCargosConcluidos(eleicaoId, usuarioId));
   const [fase, setFase] = useState<Fase>('digitar');
   const [digitos, setDigitos] = useState('');
   const [resumo, setResumo] = useState<ResumoVoto | null>(null);
@@ -74,6 +85,10 @@ const VotacaoPage: React.FC = () => {
 
   const tamanhoNumero = Math.max(2, ...(candidatos.data ?? []).map((item) => String(item.numero).length));
   const candidatoSelecionado = (candidatos.data ?? []).find((item) => String(item.numero) === digitos);
+
+  useEffect(() => {
+    limparProgressoLegado(eleicaoId);
+  }, [eleicaoId]);
 
   useEffect(() => {
     if (situacao.data && cargosComCandidatos.length > 0 && pendentes.length === 0 && fase === 'digitar') {
@@ -105,7 +120,7 @@ const VotacaoPage: React.FC = () => {
 
   const tratarErro = (erroVoto: unknown, cargo: Cargo) => {
     if (isApiError(erroVoto) && erroVoto.status === 409) {
-      const novos = marcarCargoConcluido(eleicaoId, cargo);
+      const novos = marcarCargoConcluido(eleicaoId, usuarioId, cargo);
       setConcluidos(novos);
       setCargoPulado(cargo);
       setFase('jaVotou');
@@ -148,8 +163,8 @@ const VotacaoPage: React.FC = () => {
         eleicaoId,
         voto: { cargo: cargoAtual, candidatoId: resumo.candidato.id },
       });
-      adicionarComprovante(eleicaoId, dados);
-      const novos = marcarCargoConcluido(eleicaoId, cargoAtual);
+      adicionarComprovante(eleicaoId, usuarioId, dados);
+      const novos = marcarCargoConcluido(eleicaoId, usuarioId, cargoAtual);
       setConcluidos(novos);
       setComprovante(dados);
       setFase('confirmado');
