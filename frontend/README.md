@@ -144,6 +144,16 @@ netsh advfirewall firewall add rule name="Projeto Urna API 8083" dir=in action=a
 > Wi-Fi, firewall nem do PC ligado.
 > Para instalar: `adb install -r android/app/build/outputs/apk/debug/app-debug.apk`.
 
+## Entrega
+
+- **Repositório:** https://github.com/breno-freitas/projeto-urna-frontend
+- **APK (GitHub):** [`apk/projeto-urna-debug.apk`](apk/projeto-urna-debug.apk) — versão 1.0.0 (debug assinado)
+- **APK (Google Drive):** https://drive.google.com/open?id=1g5Rp0S0pva8aK9xsVD4SEjw1ya_KUgs7
+- **Prints:** [`docs/prints`](docs/prints)
+- **Checklist e links da entrega:** [`docs/ENTREGA.md`](docs/ENTREGA.md)
+
+Credenciais de demonstração: **`chefe` / `admin123`**. Eleitores e candidatos são criados pelo Chefe.
+
 ## Telas
 
 Prints gerados pelo próprio app em execução (dados reais da API): `docs/prints/`.

@@ -26,6 +26,13 @@ if ($LASTEXITCODE -ne 0) { throw "Falha no build do front-end (npm run build)" }
 npx cap sync android
 if ($LASTEXITCODE -ne 0) { throw "Falha no cap sync android" }
 
+# O Gradle precisa localizar o Android SDK. Se ANDROID_HOME nao estiver definido
+# e o SDK padrao do Windows existir, usa ele (dispensa recriar local.properties).
+if (-not $env:ANDROID_HOME) {
+  $sdkPadrao = Join-Path $env:LOCALAPPDATA "Android\Sdk"
+  if (Test-Path $sdkPadrao) { $env:ANDROID_HOME = $sdkPadrao }
+}
+
 Push-Location android
 try {
   ./gradlew assembleDebug

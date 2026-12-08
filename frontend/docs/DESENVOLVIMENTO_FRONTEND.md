@@ -70,6 +70,11 @@ git branch -d feat/auth-service
 git push origin main
 ```
 
+> **Estado das branches no repositório:** cada fase foi desenvolvida na branch indicada e
+> integrada à `main` com `git merge --squash`; depois do merge as branches foram apagadas.
+> A única mantida no remoto é `feat/auth-service`, como exemplo do fluxo. O histórico da
+> `main` tem um commit por entrega.
+
 Convenção de commits: **Conventional Commits** (`feat:`, `fix:`, `test:`, `docs:`, `chore:`).
 
 ---
@@ -266,9 +271,9 @@ A regra “candidato só vê o próprio cargo” é decidida pelos dados da API
 
 ## 6. Checklist do enunciado
 
-- [ ] Link do repositório Git
+- [x] Link do repositório Git — https://github.com/breno-freitas/projeto-urna-frontend
 - [x] README com instruções de execução
-- [ ] APK gerado e instalado no Android
+- [x] APK gerado e disponibilizado (instalação pelo link do [`ENTREGA.md`](ENTREGA.md))
 - [x] Tela com os nomes dos integrantes
 - [x] Login funcionando (Chefe e Eleitor)
 - [x] Navegação entre telas
@@ -280,7 +285,7 @@ A regra “candidato só vê o próprio cargo” é decidida pelos dados da API
 - [x] Visualização dos resultados
 - [x] Integração real com a API (sem dados mockados)
 - [x] Tratamento de erros (401, falha de rede, eleição fechada, voto repetido, 404)
-- [ ] Princípios SOLID documentados nas branches
+- [x] Princípios SOLID documentados nas branches (seção 2; branches integradas por squash)
 
 ---
 
@@ -296,7 +301,7 @@ A regra “candidato só vê o próprio cargo” é decidida pelos dados da API
 
 ---
 
-## 8. Estado da implementação (fases 1–5)
+## 8. Estado da implementação (fases 1–7)
 
 O plano acima é o roteiro; esta seção registra o que está de fato no repositório.
 
@@ -340,3 +345,16 @@ implementados como `CampoTexto`, `EstadoVazio`, `ApuracaoDetalhePage` etc.
 `VITE_API_URL=http://192.168.1.37:8083` (Wi-Fi local, perfil `dev` do back-end na 8083).
 A cópia pronta para download fica em `apk/projeto-urna-debug.apk` (versionada no repositório).
 Para regenerar com outro endereço, veja a seção **Android (APK)** do README.
+
+### Fases 6 e 7 — entrega
+
+- **Build reproduzível:** `scripts/gerar-apk.ps1 -ApiUrl <url>` executa `npm run build`,
+  `npx cap sync android`, `gradlew assembleDebug` e copia o resultado para
+  `apk/projeto-urna-debug.apk`.
+- **APK 1.0.0 (versionCode 2)**, debug assinado, versionado no repositório e publicado no
+  Google Drive; o nome exibido no Android é **Projeto Urna**.
+- **Prints:** oito telas reais em `docs/prints/`.
+- **Entrega consolidada:** [`docs/ENTREGA.md`](ENTREGA.md) reúne links, credenciais,
+  checklist do enunciado e resultados dos testes.
+- **Nuvem:** o back-end já tem `Dockerfile` e `render.yaml`; para rede móvel, basta gerar o
+  APK com a URL HTTPS pública.
